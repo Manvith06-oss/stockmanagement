@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2922" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StockWise POS" />
+  <title>StockWise POS — General Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            emeraldHero: {
+              950: '#091b16',
+              900: '#0f2922',
+              800: '#14362c',
+              700: '#1c4a3d',
+            },
+            sand: {
+              50: '#faf9f6',
+              100: '#f6f4ef',
+              200: '#e5e0d5',
+              300: '#d5cec0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f6f4ef;
+      color: #18181b;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Deep Emerald-Slate Hero Command Center */
+    .hero-command-bg {
+      background-color: #0f2922;
+      background-image:
+        radial-gradient(rgba(16, 185, 129, 0.14) 1px, transparent 1px),
+        linear-gradient(160deg, #0f2922 0%, #14362c 65%, #0c221c 100%);
+      background-size: 18px 18px, 100% 100%;
+    }
+
+    /* Hide Scrollbars on Horizontal Strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Glassmorphic Floating Bottom Nav */
+    .glass-nav {
+      background: rgba(15, 41, 34, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px -4px rgba(9, 27, 22, 0.38);
+    }
+
+    /* Slide-Up Modal Animation */
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.7;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle Live Indicator */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: softPulse 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 hero-command-bg text-white border-b border-emerald-900/70 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base tracking-tight text-white">StockWise POS</span>
+            <span id="network-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/25">
+              <span id="network-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="network-status-text">Offline Ready</span>
+            </span>
+          </div>
+          <p id="header-store-subtitle" class="text-[11px] text-emerald-200/75 truncate">Durga Vinayaka Store • Badakabailu</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden items-center gap-1 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/20 font-bold text-xs transition" title="Install StockWise App">
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <button onclick="openDrilldown('gst')" title="View GST Collected Summary" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-200 border border-emerald-400/30 font-bold text-xs transition">
+          <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+          </svg>
+          <span id="header-gst-pill">GST: ₹0</span>
+        </button>
+
+        <button onclick="openSettingsModal()" title="Store Settings, Backup & CSV Export" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-emerald-200 border border-white/15 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <button onclick="switchTab('billing')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-emeraldHero-950 font-bold text-xs shadow-md transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>New Bill</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Segmented Top Navigation Strip (Desktop / Tablet Quick Switcher) -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5 hidden sm:block">
+      <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-black/25 border border-white/10">
+        <button onclick="switchTab('home')" id="top-nav-home" class="py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-emeraldHero-950 transition">Home</button>
+        <button onclick="switchTab('billing')" id="top-nav-billing" class="py-1.5 rounded-xl text-xs font-semibold text-emerald-100/80 hover:text-white transition">Billing</button>
+        <button onclick="switchTab('stock')" id="top-nav-stock" class="py-1.5 rounded-xl text-xs font-semibold text-emerald-100/80 hover:text-white transition">Stock</button>
+        <button onclick="switchTab('khata')" id="top-nav-khata" class="py-1.5 rounded-xl text-xs font-semibold text-emerald-100/80 hover:text-white transition">Khata</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
+  <main class="max-w-3xl mx-auto">
+
+    <!-- ================================================================
+         TAB 1: HOME (EXECUTIVE COMMAND CENTER)
+    ================================================================= -->
+    <section id="tab-home" class="space-y-4">
+      <!-- Deep Emerald-Slate Hero Command Center -->
+      <div class="hero-command-bg text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Store Command Center</span>
+            <h1 id="hero-store-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Durga Vinayaka Store</h1>
+          </div>
+          <div class="text-right">
+            <span id="hero-date-badge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-emerald-100 border border-white/15"></span>
+            <div id="hero-margin-badge" class="text-[10px] text-emerald-300/90 font-semibold mt-1">Est. Today Profit: ₹0</div>
+          </div>
+        </div>
+
+        <!-- 4 Interactive KPI Drill-Down Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Card 1: Today's Sales -->
+          <button onclick="openDrilldown('sales')" class="cursor-pointer text-left p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] border border-white/15 transition flex flex-col justify-between">
+            <div class="flex items-center justify-between text-emerald-300 text-xs font-semibold mb-1.5">
+              <span>Today's Sales</span>
+              <span class="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[11px] font-bold text-white">↗</span>
+            </div>
+            <div>
+              <div id="kpi-today-sales" class="text-xl font-extrabold tracking-tight text-white">₹0</div>
+              <div id="kpi-today-sub" class="text-[11px] text-emerald-200/80 mt-0.5">0 saved bills</div>
+            </div>
+          </button>
+
+          <!-- Card 2: Store Items -->
+          <button onclick="openDrilldown('items')" class="cursor-pointer text-left p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] border border-white/15 transition flex flex-col justify-between">
+            <div class="flex items-center justify-between text-sky-300 text-xs font-semibold mb-1.5">
+              <span>Store Items</span>
+              <span class="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[11px] font-bold text-white">↗</span>
+            </div>
+            <div>
+              <div id="kpi-store-items" class="text-xl font-extrabold tracking-tight text-white">0 SKUs</div>
+              <div id="kpi-items-sub" class="text-[11px] text-emerald-200/80 mt-0.5">0 total units</div>
+            </div>
+          </button>
+
+          <!-- Card 3: Low Stock Alerts -->
+          <button onclick="openDrilldown('lowstock')" class="cursor-pointer text-left p-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/20 active:scale-[0.98] border border-amber-400/35 transition flex flex-col justify-between">
+            <div class="flex items-center justify-between text-amber-300 text-xs font-semibold mb-1.5">
+              <span>Low Stock</span>
+              <span class="w-5 h-5 rounded-full bg-amber-400/20 flex items-center justify-center text-[11px] font-bold text-amber-200">↗</span>
+            </div>
+            <div>
+              <div id="kpi-low-stock" class="text-xl font-extrabold tracking-tight text-amber-300">0</div>
+              <div class="text-[11px] text-amber-200/85 mt-0.5">Qty ≤ 5 • Tap restock</div>
+            </div>
+          </button>
+
+          <!-- Card 4: Customer Dues -->
+          <button onclick="openDrilldown('dues')" class="cursor-pointer text-left p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] border border-white/15 transition flex flex-col justify-between">
+            <div class="flex items-center justify-between text-rose-300 text-xs font-semibold mb-1.5">
+              <span>Customer Dues</span>
+              <span class="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[11px] font-bold text-white">↗</span>
+            </div>
+            <div>
+              <div id="kpi-customer-dues" class="text-xl font-extrabold tracking-tight text-white">₹0</div>
+              <div id="kpi-dues-sub" class="text-[11px] text-emerald-200/80 mt-0.5">0 pending accounts</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Dedicated Executive GST Collected Strip -->
+        <button onclick="openDrilldown('gst')" class="mt-2.5 w-full cursor-pointer text-left px-4 py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.99] border border-emerald-400/35 transition flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+              </svg>
+            </div>
+            <div class="truncate">
+              <div class="text-xs font-extrabold text-emerald-200">GST Collected Ledger (CGST + SGST)</div>
+              <div id="kpi-gst-sub" class="text-[11px] text-emerald-100/80 truncate">₹0 today • Tap for slab breakdown &amp; export</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="kpi-gst-collected" class="text-base sm:text-lg font-extrabold text-emerald-300">₹0</span>
+            <span class="w-6 h-6 rounded-full bg-emerald-400/20 flex items-center justify-center text-xs font-bold text-emerald-200">↗</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Warm Sand Workspace Cards -->
+      <div class="px-4 space-y-4">
+        <!-- Stock-Market-Style STORE SALES INDEX Card -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="chart-index-title" class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">STORE SALES INDEX</span>
+                <span id="chart-trend-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">▲ 0.0%</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="chart-headline-amount" class="text-2xl font-extrabold text-zinc-900 tracking-tight">₹0</span>
+                <span id="chart-hover-caption" class="text-xs text-zinc-500 font-medium">Drag or hover chart to inspect</span>
+              </div>
+            </div>
+
+            <!-- Metric & Timeframe Pills -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="inline-flex p-1 rounded-xl bg-sand-100 border border-sand-200">
+                <button onclick="setChartMetric('sales')" id="metric-btn-sales" class="px-2 py-1 rounded-lg text-[11px] font-bold transition bg-white text-zinc-900 shadow-2xs">Sales</button>
+                <button onclick="setChartMetric('gst')" id="metric-btn-gst" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-zinc-600 hover:text-zinc-900">GST</button>
+              </div>
+              <div class="inline-flex p-1 rounded-xl bg-sand-100 border border-sand-200">
+                <button onclick="setChartRange('1D')" id="range-btn-1D" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-zinc-600 hover:text-zinc-900">1D</button>
+                <button onclick="setChartRange('1W')" id="range-btn-1W" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emeraldHero-900 text-white shadow-xs">1W</button>
+                <button onclick="setChartRange('ALL')" id="range-btn-ALL" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-zinc-600 hover:text-zinc-900">ALL</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Line/Area Chart -->
+          <div id="sales-chart-wrapper" class="relative w-full h-44 select-none touch-none">
+            <svg id="sales-trend-svg" class="w-full h-full overflow-visible" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+            <!-- Floating Scrub Tooltip -->
+            <div id="chart-tooltip" class="hidden pointer-events-none absolute top-1 left-2 bg-emeraldHero-950 text-white px-3 py-1.5 rounded-xl text-xs shadow-lg border border-emerald-500/30 z-10">
+              <div id="tooltip-label" class="text-[10px] text-emerald-300 font-semibold">Date</div>
+              <div id="tooltip-value" class="font-bold text-sm">₹0 • 0 Bills</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Saved Digital Bills Feed -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-zinc-900">Recent Saved Digital Bills</h2>
+              <p class="text-xs text-zinc-500">Paperless ledger • Tap any bill to inspect or share</p>
+            </div>
+            <button onclick="switchTab('billing')" class="text-xs font-bold text-emerald-800 hover:text-emerald-900 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 transition">
+              + New Bill
+            </button>
+          </div>
+          <div id="recent-bills-list" class="divide-y divide-sand-200"></div>
+        </div>
+
+        <!-- Subtle Footer with Backup & Reset -->
+        <footer class="pt-1 pb-4 text-center text-xs text-zinc-500 space-y-1.5">
+          <p>StockWise POS • Smart Inventory &amp; Billing System (Team System Savants)</p>
+          <div class="flex items-center justify-center gap-3">
+            <button onclick="openSettingsModal()" class="text-[11px] font-semibold text-emerald-800 hover:underline transition">
+              Store Settings &amp; Backup
+            </button>
+            <span>•</span>
+            <button onclick="openResetConfirm()" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-600 underline transition">
+              Reset Demo Data
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: BILLING (TAP-TO-BILL POS)
+    ================================================================= -->
+    <section id="tab-billing" class="hidden px-4 pt-4 space-y-4">
+      <!-- Search & Category Filter Card -->
+      <div class="bg-white rounded-3xl p-4 border border-sand-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-zinc-900">Tap-to-Bill POS</h2>
+            <p class="text-xs text-zinc-500">Tap products below to add to customer bill</p>
+          </div>
+          <span id="pos-cart-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">0 items</span>
+        </div>
+
+        <!-- Fast Search Bar -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input id="pos-search-input" type="text" oninput="renderPosGrid()" placeholder="Search item name or SKU (e.g., Rice, Milk, Soap, Oil)..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-sand-100 border border-sand-200 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition" />
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div id="pos-category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Product Tap Grid -->
+      <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+      <!-- Current Customer Bill Checkout Card -->
+      <div id="current-bill-panel" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-emeraldHero-900/15 shadow-md space-y-4">
+        <div class="flex items-center justify-between border-b border-sand-200 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-zinc-900">Current Customer Bill</h3>
+            <p class="text-xs text-zinc-500">Stock auto-deducts when saved</p>
+          </div>
+          <button onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl transition">Clear Cart</button>
+        </div>
+
+        <!-- Cart Line Items -->
+        <div id="pos-cart-items" class="space-y-2"></div>
+
+        <!-- Optional Bill Discount -->
+        <div class="pt-2 border-t border-sand-200">
+          <div class="flex items-center justify-between gap-2">
+            <label for="bill-discount-input" class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Optional Bill Discount</label>
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex p-0.5 rounded-xl bg-sand-100 border border-sand-200 text-[11px] font-bold">
+                <button type="button" onclick="setDiscountType('flat')" id="disc-type-flat" class="px-2 py-1 rounded-lg bg-white text-zinc-900 shadow-2xs">₹ Flat</button>
+                <button type="button" onclick="setDiscountType('percent')" id="disc-type-percent" class="px-2 py-1 rounded-lg text-zinc-600">% Off</button>
+              </div>
+              <input id="bill-discount-input" type="number" min="0" step="0.5" value="0" oninput="renderCart()" class="w-20 px-2.5 py-1.5 rounded-xl bg-sand-100 border border-sand-200 text-xs font-extrabold text-right text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Integrated GST Mode Toggle -->
+        <div class="pt-2 border-t border-sand-200 space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500">GST Tax Calculation Mode</label>
+              <span id="gst-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">No GST (MRP)</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 p-1 rounded-2xl bg-sand-100 border border-sand-200">
+              <button type="button" onclick="setGstConfig('none', 0)" id="gst-btn-none-0" class="py-2 px-1 rounded-xl text-[10px] font-bold bg-white text-zinc-900 shadow-xs transition leading-tight">
+                No GST<br><span class="text-[9px] font-medium text-zinc-500">MRP Direct</span>
+              </button>
+              <button type="button" onclick="setGstConfig('inclusive', 5)" id="gst-btn-inclusive-5" class="py-2 px-1 rounded-xl text-[10px] font-bold text-zinc-600 transition leading-tight">
+                Incl. 5%<br><span class="text-[9px] font-medium text-zinc-500">2.5%+2.5%</span>
+              </button>
+              <button type="button" onclick="setGstConfig('inclusive', 12)" id="gst-btn-inclusive-12" class="py-2 px-1 rounded-xl text-[10px] font-bold text-zinc-600 transition leading-tight">
+                Incl. 12%<br><span class="text-[9px] font-medium text-zinc-500">6%+6%</span>
+              </button>
+              <button type="button" onclick="setGstConfig('exclusive', 5)" id="gst-btn-exclusive-5" class="py-2 px-1 rounded-xl text-[10px] font-bold text-zinc-600 transition leading-tight">
+                Excl. +5%<br><span class="text-[9px] font-medium text-zinc-500">+2.5%+2.5%</span>
+              </button>
+              <button type="button" onclick="setGstConfig('exclusive', 12)" id="gst-btn-exclusive-12" class="py-2 px-1 rounded-xl text-[10px] font-bold text-zinc-600 transition leading-tight">
+                Excl. +12%<br><span class="text-[9px] font-medium text-zinc-500">+6%+6%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Payment Mode Toggle -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Payment Mode</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sand-100 border border-sand-200">
+              <button type="button" onclick="setPaymentMode('paid')" id="pay-mode-paid" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
+                Paid (Cash / UPI)
+              </button>
+              <button type="button" onclick="setPaymentMode('credit')" id="pay-mode-credit" class="py-2 rounded-xl text-xs font-bold text-zinc-600 transition">
+                Credit (Khata)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Selector Dropdown (Shown when Credit (Khata) is chosen) -->
+        <div id="credit-customer-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="bill-customer-select" class="text-xs font-bold text-amber-950">Assign Due to Customer</label>
+            <button type="button" onclick="openAddCustomerModal(true)" class="text-xs font-bold text-emerald-800 underline">+ Add Customer</button>
+          </div>
+          <select id="bill-customer-select" class="w-full px-3 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-semibold text-zinc-800 focus:outline-none"></select>
+        </div>
+
+        <!-- Live Subtotal, Discount, CGST, SGST & Grand Total Breakdown -->
+        <div class="p-3.5 rounded-2xl bg-sand-100 border border-sand-200 space-y-1.5 text-xs">
+          <div class="flex justify-between text-zinc-600">
+            <span>Items Cart Total</span>
+            <span id="bill-cart-raw" class="font-semibold text-zinc-800">₹0.00</span>
+          </div>
+          <div id="bill-discount-row" class="hidden flex justify-between text-amber-800 font-semibold">
+            <span id="bill-discount-label">Discount Applied</span>
+            <span id="bill-discount-amt">-₹0.00</span>
+          </div>
+          <div class="flex justify-between text-zinc-600">
+            <span>Taxable Base Amount</span>
+            <span id="bill-subtotal" class="font-semibold text-zinc-800">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-zinc-600">
+            <span id="bill-cgst-label">CGST (0%)</span>
+            <span id="bill-cgst" class="font-semibold text-zinc-800">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-zinc-600">
+            <span id="bill-sgst-label">SGST (0%)</span>
+            <span id="bill-sgst" class="font-semibold text-zinc-800">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-emerald-800 font-bold pt-1 border-t border-sand-200/80">
+            <span id="bill-total-gst-label">Total GST (0%)</span>
+            <span id="bill-total-gst">₹0.00</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-sand-300 text-base font-extrabold text-zinc-900">
+            <span>Final Payable Total</span>
+            <span id="bill-grand-total" class="text-lg text-emerald-800">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Primary Save Digital Bill Action -->
+        <button type="button" onclick="saveDigitalBill()" class="w-full py-3.5 px-4 rounded-2xl bg-emeraldHero-900 hover:bg-emeraldHero-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Save Digital Bill</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: STOCK (GENERAL STORE INVENTORY)
+    ================================================================= -->
+    <section id="tab-stock" class="hidden px-4 pt-4 space-y-4">
+      <div class="bg-white rounded-3xl p-4 border border-sand-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-zinc-900">General Store Stock</h2>
+            <p id="inv-summary-subtitle" class="text-xs text-zinc-500">Live inventory count &amp; quick restocking</p>
+          </div>
+          <button onclick="openProductModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldHero-900 hover:bg-emeraldHero-800 active:scale-95 text-white font-bold text-xs shadow-sm transition">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ Add Item</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input id="inv-search-input" type="text" oninput="renderInventoryList()" placeholder="Search stock by item name, SKU, or category..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-sand-100 border border-sand-200 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition" />
+        </div>
+
+        <!-- Stock Filter Pills (All Items / Low Stock <= 5 / Out of Stock = 0) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-sand-100 border border-sand-200">
+          <button onclick="setStockFilter('all')" id="stock-filter-all" class="py-1.5 rounded-xl text-xs font-bold bg-white text-zinc-900 shadow-xs transition">All Items</button>
+          <button onclick="setStockFilter('low')" id="stock-filter-low" class="py-1.5 rounded-xl text-xs font-bold text-zinc-600 transition">Low Stock ≤ 5</button>
+          <button onclick="setStockFilter('out')" id="stock-filter-out" class="py-1.5 rounded-xl text-xs font-bold text-zinc-600 transition">Out of Stock = 0</button>
+        </div>
+      </div>
+
+      <!-- Stock Item Rows -->
+      <div id="inventory-cards-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: KHATA (CUSTOMER CREDIT DIRECTORY)
+    ================================================================= -->
+    <section id="tab-khata" class="hidden px-4 pt-4 space-y-4">
+      <!-- Total Khata Balance Banner -->
+      <div class="hero-command-bg text-white rounded-3xl p-5 shadow-md flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Customer Credit Directory (Khata)</span>
+          <div id="khata-total-banner" class="text-3xl font-extrabold mt-1 tracking-tight">₹0</div>
+          <p id="khata-count-banner" class="text-xs text-emerald-200/80 mt-1">0 registered customers</p>
+        </div>
+        <button onclick="openAddCustomerModal(false)" class="px-3.5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-emeraldHero-950 font-bold text-xs shadow-md shrink-0 transition">
+          + Add Customer
+        </button>
+      </div>
+
+      <!-- Customer Khata Cards -->
+      <div id="khata-customers-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING GLASSMORPHIC BOTTOM NAVIGATION ==================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md">
+    <div class="glass-nav rounded-full p-1.5 grid grid-cols-4 gap-1">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full bg-emerald-500 text-emeraldHero-950 font-bold text-[11px] transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button onclick="switchTab('billing')" id="nav-billing" class="nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full text-emerald-100/80 hover:text-white font-semibold text-[11px] transition relative">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        <span>Billing</span>
+        <span id="nav-cart-badge" class="hidden absolute top-1 right-4 w-4 h-4 rounded-full bg-amber-400 text-emeraldHero-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+
+      <button onclick="switchTab('stock')" id="nav-stock" class="nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full text-emerald-100/80 hover:text-white font-semibold text-[11px] transition relative">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span>Stock</span>
+        <span id="nav-low-badge" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+
+      <button onclick="switchTab('khata')" id="nav-khata" class="nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full text-emerald-100/80 hover:text-white font-semibold text-[11px] transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Khata</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== SLIDE-UP MODAL BACKDROP & SHEET ==================== -->
+  <div id="modal-backdrop" onclick="closeModalOnBackdrop(event)" class="hidden fixed inset-0 z-50 bg-emeraldHero-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-sheet" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-sand-200 max-h-[88vh] flex flex-col animate-slide-up overflow-hidden">
+      <!-- Sheet Header -->
+      <div class="px-5 py-4 border-b border-sand-200 flex items-center justify-between bg-sand-50">
+        <div>
+          <h3 id="modal-title" class="text-base font-extrabold text-zinc-900">Details</h3>
+          <p id="modal-subtitle" class="text-xs text-zinc-500"></p>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-sand-200 hover:bg-sand-300 flex items-center justify-center text-zinc-700 font-bold transition">
+          ✕
+        </button>
+      </div>
+      <!-- Sheet Scrollable Body -->
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toast-message" class="px-4 py-2.5 rounded-2xl bg-emeraldHero-950 text-white text-xs font-bold shadow-xl border border-emerald-500/30 flex items-center gap-2"></div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'stockwise_pro_v3';
+
+    const CATEGORIES = [
+      'Staples & Grains',
+      'Cooking Oil & Spices',
+      'Dairy & Bakery',
+      'Beverages',
+      'Snacks & Biscuits',
+      'Personal & Home Care'
+    ];
+
+    // 32 Straightforward English Indian Grocery / General Store Items with Cost, Price & Default GST Slab
+    const DEFAULT_ITEMS = [
+      // Staples & Grains (7 items)
+      { id: 'itm-1', sku: 'GRN-101', name: 'Sona Masoori Rice', unit: '1 kg', category: 'Staples & Grains', cost: 54, price: 64, gstSlab: 0, stock: 35 },
+      { id: 'itm-2', sku: 'GRN-102', name: 'Basmati Rice', unit: '1 kg', category: 'Staples & Grains', cost: 98, price: 118, gstSlab: 5, stock: 18 },
+      { id: 'itm-3', sku: 'GRN-103', name: 'Whole Wheat Atta', unit: '5 kg', category: 'Staples & Grains', cost: 210, price: 245, gstSlab: 5, stock: 14 },
+      { id: 'itm-4', sku: 'GRN-104', name: 'Toor Dal', unit: '1 kg', category: 'Staples & Grains', cost: 136, price: 158, gstSlab: 0, stock: 4 },
+      { id: 'itm-5', sku: 'GRN-105', name: 'Moong Dal', unit: '500 g', category: 'Staples & Grains', cost: 60, price: 72, gstSlab: 0, stock: 16 },
+      { id: 'itm-6', sku: 'GRN-106', name: 'Chana Dal', unit: '500 g', category: 'Staples & Grains', cost: 45, price: 54, gstSlab: 0, stock: 20 },
+      { id: 'itm-7', sku: 'GRN-107', name: 'Refined Sugar', unit: '1 kg', category: 'Staples & Grains', cost: 39, price: 46, gstSlab: 5, stock: 32 },
+
+      // Cooking Oil & Spices (6 items)
+      { id: 'itm-8', sku: 'OIL-201', name: 'Sunflower Cooking Oil', unit: '1 L', category: 'Cooking Oil & Spices', cost: 124, price: 142, gstSlab: 5, stock: 22 },
+      { id: 'itm-9', sku: 'OIL-202', name: 'Coconut Cooking Oil', unit: '500 ml', category: 'Cooking Oil & Spices', cost: 96, price: 115, gstSlab: 5, stock: 12 },
+      { id: 'itm-10', sku: 'SPC-203', name: 'Iodized Cooking Salt', unit: '1 kg', category: 'Cooking Oil & Spices', cost: 20, price: 26, gstSlab: 0, stock: 28 },
+      { id: 'itm-11', sku: 'SPC-204', name: 'Turmeric Powder', unit: '100 g', category: 'Cooking Oil & Spices', cost: 28, price: 36, gstSlab: 5, stock: 19 },
+      { id: 'itm-12', sku: 'SPC-205', name: 'Red Chilli Powder', unit: '100 g', category: 'Cooking Oil & Spices', cost: 34, price: 44, gstSlab: 5, stock: 3 },
+      { id: 'itm-13', sku: 'SPC-206', name: 'Mustard & Jeera Pack', unit: '100 g', category: 'Cooking Oil & Spices', cost: 29, price: 38, gstSlab: 5, stock: 15 },
+
+      // Dairy & Bakery (5 items)
+      { id: 'itm-14', sku: 'DRY-301', name: 'Fresh Toned Milk', unit: '500 ml', category: 'Dairy & Bakery', cost: 23, price: 26, gstSlab: 0, stock: 4 },
+      { id: 'itm-15', sku: 'DRY-302', name: 'Fresh Curd Pouch', unit: '500 g', category: 'Dairy & Bakery', cost: 30, price: 35, gstSlab: 0, stock: 11 },
+      { id: 'itm-16', sku: 'BKR-303', name: 'Sandwich Bread Loaf', unit: '400 g', category: 'Dairy & Bakery', cost: 35, price: 42, gstSlab: 0, stock: 9 },
+      { id: 'itm-17', sku: 'DRY-304', name: 'Salted Table Butter', unit: '100 g', category: 'Dairy & Bakery', cost: 49, price: 58, gstSlab: 12, stock: 8 },
+      { id: 'itm-18', sku: 'DRY-305', name: 'Farm Fresh Eggs', unit: '6 Pack', category: 'Dairy & Bakery', cost: 39, price: 48, gstSlab: 0, stock: 14 },
+
+      // Beverages (4 items)
+      { id: 'itm-19', sku: 'BEV-401', name: 'Assam Tea Powder', unit: '250 g', category: 'Beverages', cost: 92, price: 110, gstSlab: 5, stock: 18 },
+      { id: 'itm-20', sku: 'BEV-402', name: 'Instant Filter Coffee', unit: '100 g', category: 'Beverages', cost: 112, price: 135, gstSlab: 12, stock: 10 },
+      { id: 'itm-21', sku: 'BEV-403', name: 'Mango Fruit Drink', unit: '600 ml', category: 'Beverages', cost: 32, price: 40, gstSlab: 12, stock: 24 },
+      { id: 'itm-22', sku: 'BEV-404', name: 'Packaged Drinking Water', unit: '1 L', category: 'Beverages', cost: 14, price: 20, gstSlab: 12, stock: 30 },
+
+      // Snacks & Biscuits (5 items)
+      { id: 'itm-23', sku: 'SNK-501', name: 'Glucose Biscuits', unit: '1 Pack', category: 'Snacks & Biscuits', cost: 8, price: 10, gstSlab: 5, stock: 45 },
+      { id: 'itm-24', sku: 'SNK-502', name: 'Cream Biscuits', unit: '1 Pack', category: 'Snacks & Biscuits', cost: 24, price: 30, gstSlab: 12, stock: 26 },
+      { id: 'itm-25', sku: 'SNK-503', name: 'Masala Instant Noodles', unit: '1 Pack', category: 'Snacks & Biscuits', cost: 12, price: 15, gstSlab: 12, stock: 38 },
+      { id: 'itm-26', sku: 'SNK-504', name: 'Salted Mixture Namkeen', unit: '200 g', category: 'Snacks & Biscuits', cost: 43, price: 55, gstSlab: 12, stock: 15 },
+      { id: 'itm-27', sku: 'SNK-505', name: 'Crispy Rusk Toast', unit: '200 g', category: 'Snacks & Biscuits', cost: 27, price: 35, gstSlab: 5, stock: 12 },
+
+      // Personal & Home Care (5 items)
+      { id: 'itm-28', sku: 'HOM-601', name: 'Bathing Soap Bar', unit: '100 g', category: 'Personal & Home Care', cost: 31, price: 38, gstSlab: 12, stock: 28 },
+      { id: 'itm-29', sku: 'HOM-602', name: 'Herbal Toothpaste', unit: '100 g', category: 'Personal & Home Care', cost: 50, price: 62, gstSlab: 12, stock: 16 },
+      { id: 'itm-30', sku: 'HOM-603', name: 'Washing Detergent Powder', unit: '1 kg', category: 'Personal & Home Care', cost: 102, price: 125, gstSlab: 12, stock: 14 },
+      { id: 'itm-31', sku: 'HOM-604', name: 'Dishwash Bar', unit: '200 g', category: 'Personal & Home Care', cost: 17, price: 22, gstSlab: 12, stock: 3 },
+      { id: 'itm-32', sku: 'HOM-605', name: 'Floor Cleaner Liquid', unit: '500 ml', category: 'Personal & Home Care', cost: 76, price: 95, gstSlab: 12, stock: 0 }
+    ];
+
+    function getLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatINR(num) {
+      const val = Number(num || 0);
+      return '₹' + val.toLocaleString('en-IN', {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildDefaultState() {
+      const now = new Date();
+      const todayStr = getLocalDateKey(now);
+
+      const getPastDateKey = (daysAgo) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() - daysAgo);
+        return getLocalDateKey(d);
+      };
+
+      const bills = [
+        {
+          id: 'INV-1001',
+          dateKey: getPastDateKey(6),
+          timeLabel: '10:30 AM',
+          timestamp: now.getTime() - 6 * 86400000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 104.00,
+          items: [
+            { id: 'itm-1', name: 'Sona Masoori Rice', unit: '1 kg', qty: 5, price: 64, cost: 54 },
+            { id: 'itm-8', name: 'Sunflower Cooking Oil', unit: '1 L', qty: 3, price: 142, cost: 124 }
+          ],
+          subtotal: 746.00,
+          cgst: 0,
+          sgst: 0,
+          total: 746.00
+        },
+        {
+          id: 'INV-1002',
+          dateKey: getPastDateKey(5),
+          timeLabel: '04:15 PM',
+          timestamp: now.getTime() - 5 * 86400000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 5,
+          gstLabel: 'GST Exclusive (+5%)',
+          discount: 0,
+          profit: 151.00,
+          items: [
+            { id: 'itm-3', name: 'Whole Wheat Atta', unit: '5 kg', qty: 3, price: 245, cost: 210 },
+            { id: 'itm-30', name: 'Washing Detergent Powder', unit: '1 kg', qty: 2, price: 125, cost: 102 }
+          ],
+          subtotal: 985.00,
+          cgst: 24.63,
+          sgst: 24.62,
+          total: 1034.25
+        },
+        {
+          id: 'INV-1003',
+          dateKey: getPastDateKey(4),
+          timeLabel: '11:45 AM',
+          timestamp: now.getTime() - 4 * 86400000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 142.00,
+          items: [
+            { id: 'itm-4', name: 'Toor Dal', unit: '1 kg', qty: 4, price: 158, cost: 136 },
+            { id: 'itm-19', name: 'Assam Tea Powder', unit: '250 g', qty: 3, price: 110, cost: 92 }
+          ],
+          subtotal: 962.00,
+          cgst: 0,
+          sgst: 0,
+          total: 962.00
+        },
+        {
+          id: 'INV-1004',
+          dateKey: getPastDateKey(3),
+          timeLabel: '06:20 PM',
+          timestamp: now.getTime() - 3 * 86400000,
+          paymentMode: 'credit',
+          customerId: 'cust-1',
+          customerName: 'Ramesh Shenoy',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 207.00,
+          items: [
+            { id: 'itm-2', name: 'Basmati Rice', unit: '1 kg', qty: 5, price: 118, cost: 98 },
+            { id: 'itm-8', name: 'Sunflower Cooking Oil', unit: '1 L', qty: 4, price: 142, cost: 124 },
+            { id: 'itm-28', name: 'Bathing Soap Bar', unit: '100 g', qty: 5, price: 38, cost: 31 }
+          ],
+          subtotal: 1348.00,
+          cgst: 0,
+          sgst: 0,
+          total: 1348.00
+        },
+        {
+          id: 'INV-1005',
+          dateKey: getPastDateKey(2),
+          timeLabel: '01:10 PM',
+          timestamp: now.getTime() - 2 * 86400000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 5,
+          gstLabel: 'GST Exclusive (+5%)',
+          discount: 0,
+          profit: 186.00,
+          items: [
+            { id: 'itm-3', name: 'Whole Wheat Atta', unit: '5 kg', qty: 4, price: 245, cost: 210 },
+            { id: 'itm-20', name: 'Instant Filter Coffee', unit: '100 g', qty: 2, price: 135, cost: 112 }
+          ],
+          subtotal: 1250.00,
+          cgst: 31.25,
+          sgst: 31.25,
+          total: 1312.50
+        },
+        {
+          id: 'INV-1006',
+          dateKey: getPastDateKey(1),
+          timeLabel: '07:05 PM',
+          timestamp: now.getTime() - 1 * 86400000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 202.00,
+          items: [
+            { id: 'itm-8', name: 'Sunflower Cooking Oil', unit: '1 L', qty: 5, price: 142, cost: 124 },
+            { id: 'itm-4', name: 'Toor Dal', unit: '1 kg', qty: 4, price: 158, cost: 136 },
+            { id: 'itm-24', name: 'Cream Biscuits', unit: '1 Pack', qty: 4, price: 30, cost: 24 }
+          ],
+          subtotal: 1462.00,
+          cgst: 0,
+          sgst: 0,
+          total: 1462.00
+        },
+        {
+          id: 'INV-1007',
+          dateKey: todayStr,
+          timeLabel: '09:20 AM',
+          timestamp: now.getTime() - 3 * 3600000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 80.00,
+          items: [
+            { id: 'itm-14', name: 'Fresh Toned Milk', unit: '500 ml', qty: 4, price: 26, cost: 23 },
+            { id: 'itm-16', name: 'Sandwich Bread Loaf', unit: '400 g', qty: 2, price: 42, cost: 35 },
+            { id: 'itm-18', name: 'Farm Fresh Eggs', unit: '6 Pack', qty: 2, price: 48, cost: 39 },
+            { id: 'itm-19', name: 'Assam Tea Powder', unit: '250 g', qty: 2, price: 110, cost: 92 }
+          ],
+          subtotal: 504.00,
+          cgst: 0,
+          sgst: 0,
+          total: 504.00
+        },
+        {
+          id: 'INV-1008',
+          dateKey: todayStr,
+          timeLabel: '12:40 PM',
+          timestamp: now.getTime() - 1.5 * 3600000,
+          paymentMode: 'credit',
+          customerId: 'cust-2',
+          customerName: 'Anita Pai',
+          gstRate: 0,
+          gstLabel: 'No GST (MRP)',
+          discount: 0,
+          profit: 119.00,
+          items: [
+            { id: 'itm-2', name: 'Basmati Rice', unit: '1 kg', qty: 3, price: 118, cost: 98 },
+            { id: 'itm-8', name: 'Sunflower Cooking Oil', unit: '1 L', qty: 2, price: 142, cost: 124 },
+            { id: 'itm-30', name: 'Washing Detergent Powder', unit: '1 kg', qty: 1, price: 125, cost: 102 }
+          ],
+          subtotal: 763.00,
+          cgst: 0,
+          sgst: 0,
+          total: 763.00
+        },
+        {
+          id: 'INV-1009',
+          dateKey: todayStr,
+          timeLabel: '05:15 PM',
+          timestamp: now.getTime() - 25 * 60000,
+          paymentMode: 'paid',
+          customerName: 'Walk-in Customer',
+          gstRate: 5,
+          gstLabel: 'GST Exclusive (+5%)',
+          discount: 0,
+          profit: 130.00,
+          items: [
+            { id: 'itm-3', name: 'Whole Wheat Atta', unit: '5 kg', qty: 2, price: 245, cost: 210 },
+            { id: 'itm-24', name: 'Cream Biscuits', unit: '1 Pack', qty: 4, price: 30, cost: 24 },
+            { id: 'itm-26', name: 'Salted Mixture Namkeen', unit: '200 g', qty: 3, price: 55, cost: 43 }
+          ],
+          subtotal: 775.00,
+          cgst: 19.38,
+          sgst: 19.37,
+          total: 813.75
+        }
+      ];
+
+      const customers = [
+        {
+          id: 'cust-1',
+          name: 'Ramesh Shenoy',
+          phone: '98450 11234',
+          due: 1348,
+          history: [
+            { date: getPastDateKey(3), type: 'bill', note: 'Credit Bill #INV-1004', amount: 1348 }
+          ]
+        },
+        {
+          id: 'cust-2',
+          name: 'Anita Pai',
+          phone: '99012 44890',
+          due: 763,
+          history: [
+            { date: todayStr, type: 'bill', note: 'Credit Bill #INV-1008', amount: 763 }
+          ]
+        },
+        {
+          id: 'cust-3',
+          name: 'Suresh Bhandary',
+          phone: '97411 67205',
+          due: 420,
+          history: [
+            { date: getPastDateKey(5), type: 'bill', note: 'Initial Grocery Balance', amount: 620 },
+            { date: getPastDateKey(2), type: 'payment', note: 'Cash Payment Received', amount: -200 }
+          ]
+        }
+      ];
+
+      return {
+        storeProfile: {
+          name: 'Durga Vinayaka Store',
+          location: 'Badakabailu, Bantwal',
+          phone: '98450 77890',
+          gstin: '29AABFD4821K1Z5'
+        },
+        items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+        bills,
+        customers,
+        billCounter: 1010
+      };
+    }
+
+    // ==================== APPLICATION STATE ====================
+    let appState = loadState();
+    let currentTab = 'home';
+    let chartRange = '1W';
+    let chartMetric = 'sales'; // 'sales' | 'gst'
+    let selectedPosCategory = 'All';
+    let cart = []; // [{ id, qty }]
+    let discountType = 'flat'; // 'flat' | 'percent'
+    let gstType = 'none'; // 'none' | 'inclusive' | 'exclusive'
+    let gstRate = 0; // 0, 5, or 12
+    let paymentMode = 'paid'; // 'paid' | 'credit'
+    let stockFilter = 'all'; // 'all' | 'low' | 'out'
+    let expandedCustomerId = null;
+    let chartPointsCache = [];
+    let deferredInstallPrompt = null;
+
+    function calculateGstBreakdown(netAfterDiscount, type, rate) {
+      const raw = +Math.max(0, Number(netAfterDiscount || 0)).toFixed(2);
+      if (type === 'none' || !rate || rate <= 0 || raw <= 0) {
+        return {
+          netAmount: raw,
+          taxableBase: raw,
+          cgst: 0,
+          sgst: 0,
+          totalGst: 0,
+          finalTotal: raw,
+          halfRate: 0,
+          label: 'No GST (MRP)'
+        };
+      }
+
+      const halfRate = rate / 2;
+      if (type === 'inclusive') {
+        const taxableBase = +(raw / (1 + rate / 100)).toFixed(2);
+        const totalGst = +(raw - taxableBase).toFixed(2);
+        const cgst = +(totalGst / 2).toFixed(2);
+        const sgst = +(totalGst - cgst).toFixed(2);
+        return {
+          netAmount: raw,
+          taxableBase,
+          cgst,
+          sgst,
+          totalGst,
+          finalTotal: raw,
+          halfRate,
+          label: `GST Inclusive (${rate}%)`
+        };
+      }
+
+      const taxableBase = raw;
+      const cgst = +(taxableBase * (halfRate / 100)).toFixed(2);
+      const sgst = +(taxableBase * (halfRate / 100)).toFixed(2);
+      const totalGst = +(cgst + sgst).toFixed(2);
+      const finalTotal = +(taxableBase + totalGst).toFixed(2);
+      return {
+        netAmount: raw,
+        taxableBase,
+        cgst,
+        sgst,
+        totalGst,
+        finalTotal,
+        halfRate,
+        label: `GST Exclusive (+${rate}%)`
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.bills) && Array.isArray(parsed.customers)) {
+            if (!parsed.storeProfile) {
+              parsed.storeProfile = {
+                name: 'Durga Vinayaka Store',
+                location: 'Badakabailu, Bantwal',
+                phone: '98450 77890',
+                gstin: '29AABFD4821K1Z5'
+              };
+            }
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading state:', err);
+      }
+      const initial = buildDefaultState();
+      saveState(initial);
+      return initial;
+    }
+
+    function saveState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    // ==================== PWA MANIFEST & OFFLINE SERVICE WORKER ====================
+    function setupPwaSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f2922"/><path d="M44 52h16l10 56h64l14-40H64" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="134" r="10" fill="#fbbf24"/><circle cx="128" cy="134" r="10" fill="#fbbf24"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifestObj = {
+          name: 'StockWise POS — General Store',
+          short_name: 'StockWise POS',
+          description: 'Paperless Smart Inventory, GST Billing & Customer Khata POS for Small Grocery Stores',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0f2922',
+          theme_color: '#0f2922',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'stockwise-pos-cache-v3';
+            self.addEventListener('install', (e) => { self.skipWaiting(); });
+            self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {
+        // Safe fallback in restricted sandboxes
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+        }
+      });
+
+      const updateNetStatus = () => {
+        const dot = document.getElementById('network-status-dot');
+        const txt = document.getElementById('network-status-text');
+        if (!dot || !txt) return;
+        if (navigator.onLine) {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot';
+          txt.textContent = 'Offline Ready';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 live-dot';
+          txt.textContent = 'Offline Mode';
+        }
+      };
+      window.addEventListener('online', updateNetStatus);
+      window.addEventListener('offline', updateNetStatus);
+      updateNetStatus();
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('Use browser menu → Add to Home Screen');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('StockWise POS installed on device');
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    // ==================== TOAST & CLIPBOARD HELPERS ====================
+    let toastTimer = null;
+    function showToast(msg, icon = '✓') {
+      const box = document.getElementById('toast-box');
+      const textEl = document.getElementById('toast-message');
+      textEl.innerHTML = `<span class="text-emerald-400 font-extrabold">${icon}</span><span>${escapeHtml(msg)}</span>`;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Unable to copy text', '!');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['home', 'billing', 'stock', 'khata'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        const topBtn = document.getElementById(`top-nav-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+
+        if (navBtn) {
+          if (t === tab) {
+            navBtn.className = 'nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full bg-emerald-500 text-emeraldHero-950 font-bold text-[11px] transition relative';
+          } else {
+            navBtn.className = 'nav-pill-btn flex flex-col items-center justify-center py-2 px-1 rounded-full text-emerald-100/80 hover:text-white font-semibold text-[11px] transition relative';
+          }
+        }
+
+        if (topBtn) {
+          if (t === tab) {
+            topBtn.className = 'py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-emeraldHero-950 transition';
+          } else {
+            topBtn.className = 'py-1.5 rounded-xl text-xs font-semibold text-emerald-100/80 hover:text-white transition';
+          }
+        }
+      });
+
+      if (tab === 'home') renderHome();
+      if (tab === 'billing') renderBilling();
+      if (tab === 'stock') renderInventoryList();
+      if (tab === 'khata') renderKhata();
+    }
+
+    // ==================== HOME / COMMAND CENTER ====================
+    function renderHome() {
+      const profile = appState.storeProfile || { name: 'Durga Vinayaka Store', location: 'Badakabailu' };
+      document.getElementById('header-store-subtitle').textContent = `${profile.name} • ${profile.location}`;
+      document.getElementById('hero-store-title').textContent = profile.name;
+
+      const todayKey = getLocalDateKey(new Date());
+      const todayBills = appState.bills.filter(b => b.dateKey === todayKey);
+      const todayTotal = todayBills.reduce((sum, b) => sum + b.total, 0);
+      const todayProfit = todayBills.reduce((sum, b) => {
+        if (typeof b.profit === 'number') return sum + b.profit;
+        const itemsMargin = b.items.reduce((m, it) => m + ((it.price - (it.cost || it.price * 0.85)) * it.qty), 0);
+        return sum + Math.max(0, itemsMargin - (b.discount || 0));
+      }, 0);
+
+      const todayGst = +todayBills.reduce((sum, b) => sum + ((b.cgst || 0) + (b.sgst || 0)), 0).toFixed(2);
+      const totalGstAllTime = +appState.bills.reduce((sum, b) => sum + ((b.cgst || 0) + (b.sgst || 0)), 0).toFixed(2);
+
+      const totalSkus = appState.items.length;
+      const totalUnits = appState.items.reduce((sum, i) => sum + i.stock, 0);
+      const lowStockItems = appState.items.filter(i => i.stock <= 5);
+      const totalDues = appState.customers.reduce((sum, c) => sum + Math.max(0, c.due), 0);
+      const activeDueCount = appState.customers.filter(c => c.due > 0).length;
+
+      document.getElementById('hero-date-badge').textContent = new Date().toLocaleDateString('en-IN', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+      document.getElementById('hero-margin-badge').textContent = `Est. Today Profit: ${formatINR(todayProfit)}`;
+
+      const headerGstPill = document.getElementById('header-gst-pill');
+      if (headerGstPill) {
+        headerGstPill.textContent = `GST: ${formatINR(totalGstAllTime)}`;
+      }
+
+      document.getElementById('kpi-today-sales').textContent = formatINR(todayTotal);
+      document.getElementById('kpi-today-sub').textContent = `${todayBills.length} saved bill${todayBills.length === 1 ? '' : 's'}`;
+
+      document.getElementById('kpi-gst-collected').textContent = formatINR(totalGstAllTime);
+      document.getElementById('kpi-gst-sub').textContent = `${formatINR(todayGst)} today • Tap for slab breakdown & export`;
+
+      document.getElementById('kpi-store-items').textContent = `${totalSkus} SKUs`;
+      document.getElementById('kpi-items-sub').textContent = `${totalUnits} total units`;
+
+      document.getElementById('kpi-low-stock').textContent = lowStockItems.length;
+      const navLowBadge = document.getElementById('nav-low-badge');
+      navLowBadge.classList.toggle('hidden', lowStockItems.length === 0);
+
+      document.getElementById('kpi-customer-dues').textContent = formatINR(totalDues);
+      document.getElementById('kpi-dues-sub').textContent = `${activeDueCount} pending account${activeDueCount === 1 ? '' : 's'}`;
+
+      renderSalesChart();
+      renderRecentBills();
+    }
+
+    // ==================== INTERACTIVE STORE SALES & GST INDEX CHART ====================
+    function setChartMetric(metric) {
+      chartMetric = metric;
+      ['sales', 'gst'].forEach(m => {
+        const btn = document.getElementById(`metric-btn-${m}`);
+        if (!btn) return;
+        if (m === metric) {
+          btn.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition bg-white text-zinc-900 shadow-2xs';
+        } else {
+          btn.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition text-zinc-600 hover:text-zinc-900';
+        }
+      });
+      document.getElementById('chart-index-title').textContent = metric === 'gst' ? 'GST COLLECTED INDEX' : 'STORE SALES INDEX';
+      renderSalesChart();
+    }
+
+    function setChartRange(range) {
+      chartRange = range;
+      ['1D', '1W', 'ALL'].forEach(r => {
+        const btn = document.getElementById(`range-btn-${r}`);
+        if (r === range) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emeraldHero-900 text-white shadow-xs';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-zinc-600 hover:text-zinc-900';
+        }
+      });
+      renderSalesChart();
+    }
+
+    function getBillMetricValue(bill) {
+      if (chartMetric === 'gst') {
+        return +((bill.cgst || 0) + (bill.sgst || 0)).toFixed(2);
+      }
+      return Number(bill.total || 0);
+    }
+
+    function getChartSeries() {
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+
+      if (chartRange === '1D') {
+        const todayBills = appState.bills
+          .filter(b => b.dateKey === todayKey)
+          .sort((a, b) => a.timestamp - b.timestamp);
+
+        if (todayBills.length === 0) {
+          return [{ label: 'Start of Day', total: 0, count: 0 }];
+        }
+
+        let running = 0;
+        const pts = [{ label: '9:00 AM', total: 0, count: 0 }];
+        todayBills.forEach((b, idx) => {
+          running = +(running + getBillMetricValue(b)).toFixed(2);
+          pts.push({
+            label: `${b.timeLabel} (#${b.id})`,
+            total: running,
+            count: idx + 1
+          });
+        });
+        return pts;
+      }
+
+      if (chartRange === '1W') {
+        const pts = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - i);
+          const k = getLocalDateKey(d);
+          const dayBills = appState.bills.filter(b => b.dateKey === k);
+          const total = +dayBills.reduce((s, b) => s + getBillMetricValue(b), 0).toFixed(2);
+          pts.push({
+            label: i === 0 ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
+            total,
+            count: dayBills.length
+          });
+        }
+        return pts;
+      }
+
+      const map = new Map();
+      const sorted = [...appState.bills].sort((a, b) => a.timestamp - b.timestamp);
+      sorted.forEach(b => {
+        if (!map.has(b.dateKey)) {
+          map.set(b.dateKey, { dateKey: b.dateKey, total: 0, count: 0 });
+        }
+        const entry = map.get(b.dateKey);
+        entry.total = +(entry.total + getBillMetricValue(b)).toFixed(2);
+        entry.count += 1;
+      });
+
+      const pts = Array.from(map.values()).map(item => {
+        const [y, m, d] = item.dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return {
+          label: item.dateKey === todayKey ? 'Today' : dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+          total: item.total,
+          count: item.count
+        };
+      });
+
+      return pts.length ? pts : [{ label: 'Today', total: 0, count: 0 }];
+    }
+
+    function renderSalesChart() {
+      const svg = document.getElementById('sales-trend-svg');
+      const pts = getChartSeries();
+      chartPointsCache = pts;
+
+      const latestVal = pts[pts.length - 1]?.total || 0;
+      const headlineVal = chartRange === '1W'
+        ? pts.reduce((s, p) => s + p.total, 0)
+        : chartRange === 'ALL'
+          ? appState.bills.reduce((s, b) => s + getBillMetricValue(b), 0)
+          : latestVal;
+
+      document.getElementById('chart-headline-amount').textContent = formatINR(headlineVal);
+
+      let pctChange = 0;
+      if (pts.length >= 2) {
+        const prev = pts[pts.length - 2].total;
+        const curr = pts[pts.length - 1].total;
+        if (prev > 0) pctChange = ((curr - prev) / prev) * 100;
+        else if (curr > 0) pctChange = 100;
+      }
+
+      const isPositive = pctChange >= 0;
+      const strokeColor = isPositive ? '#059669' : '#e11d48';
+      const fillStart = isPositive ? 'rgba(16, 185, 129, 0.24)' : 'rgba(225, 29, 72, 0.20)';
+      const trendBadge = document.getElementById('chart-trend-badge');
+      trendBadge.textContent = `${isPositive ? '▲' : '▼'} ${Math.abs(pctChange).toFixed(1)}%`;
+      trendBadge.className = isPositive
+        ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700'
+        : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700';
+
+      const W = 600;
+      const H = 180;
+      const padX = 18;
+      const padY = 22;
+
+      const maxVal = Math.max(...pts.map(p => p.total), chartMetric === 'gst' ? 20 : 100);
+      const minVal = 0;
+
+      const coords = pts.map((p, idx) => {
+        const x = pts.length === 1
+          ? W / 2
+          : padX + (idx / (pts.length - 1)) * (W - padX * 2);
+        const ratio = (p.total - minVal) / (maxVal - minVal || 1);
+        const y = H - padY - ratio * (H - padY * 2);
+        return { x, y, ...p };
+      });
+
+      chartPointsCache = coords;
+
+      let linePath = '';
+      coords.forEach((c, idx) => {
+        linePath += idx === 0 ? `M ${c.x} ${c.y}` : ` L ${c.x} ${c.y}`;
+      });
+
+      const areaPath = coords.length > 1
+        ? `${linePath} L ${coords[coords.length - 1].x} ${H - 8} L ${coords[0].x} ${H - 8} Z`
+        : '';
+
+      const gridLines = [0.25, 0.5, 0.75].map(r => {
+        const gy = padY + r * (H - padY * 2);
+        return `<line x1="${padX}" y1="${gy}" x2="${W - padX}" y2="${gy}" stroke="#e5e0d5" stroke-dasharray="4 4" stroke-width="1"/>`;
+      }).join('');
+
+      const dots = coords.map((c, idx) => `
+        <circle cx="${c.x}" cy="${c.y}" r="${idx === coords.length - 1 ? 5 : 3.5}" fill="${strokeColor}" stroke="#ffffff" stroke-width="2" />
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="salesAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${fillStart}" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#salesAreaGrad)" />` : ''}
+        <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <line id="scrub-guide-line" x1="0" y1="10" x2="0" y2="${H - 8}" stroke="#0f2922" stroke-width="1.5" stroke-dasharray="3 3" visibility="hidden" />
+        <circle id="scrub-active-dot" cx="0" cy="0" r="6" fill="#0f2922" stroke="#fbbf24" stroke-width="2.5" visibility="hidden" />
+        ${dots}
+      `;
+    }
+
+    function initChartScrubbing() {
+      const wrapper = document.getElementById('sales-chart-wrapper');
+      const tooltip = document.getElementById('chart-tooltip');
+      const labelEl = document.getElementById('tooltip-label');
+      const valEl = document.getElementById('tooltip-value');
+      const captionEl = document.getElementById('chart-hover-caption');
+
+      function handleScrub(clientX) {
+        if (!chartPointsCache.length) return;
+        const rect = wrapper.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const svgX = (relX / rect.width) * 600;
+
+        let nearest = chartPointsCache[0];
+        let bestDist = Infinity;
+        for (const pt of chartPointsCache) {
+          const d = Math.abs(pt.x - svgX);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = pt;
+          }
+        }
+
+        const guide = document.getElementById('scrub-guide-line');
+        const dot = document.getElementById('scrub-active-dot');
+        if (guide && dot) {
+          guide.setAttribute('x1', nearest.x);
+          guide.setAttribute('x2', nearest.x);
+          guide.setAttribute('visibility', 'visible');
+          dot.setAttribute('cx', nearest.x);
+          dot.setAttribute('cy', nearest.y);
+          dot.setAttribute('visibility', 'visible');
+        }
+
+        labelEl.textContent = nearest.label;
+        valEl.textContent = `${formatINR(nearest.total)} • ${nearest.count} Bill${nearest.count === 1 ? '' : 's'}`;
+        captionEl.textContent = `${nearest.label}: ${formatINR(nearest.total)}`;
+
+        tooltip.classList.remove('hidden');
+        const tipLeft = Math.min(rect.width - 155, Math.max(8, relX - 70));
+        tooltip.style.left = `${tipLeft}px`;
+      }
+
+      function hideScrub() {
+        tooltip.classList.add('hidden');
+        captionEl.textContent = 'Drag or hover chart to inspect';
+        const guide = document.getElementById('scrub-guide-line');
+        const dot = document.getElementById('scrub-active-dot');
+        if (guide) guide.setAttribute('visibility', 'hidden');
+        if (dot) dot.setAttribute('visibility', 'hidden');
+      }
+
+      wrapper.addEventListener('mousemove', e => handleScrub(e.clientX));
+      wrapper.addEventListener('mouseleave', hideScrub);
+      wrapper.addEventListener('touchstart', e => {
+        if (e.touches[0]) handleScrub(e.touches[0].clientX);
+      }, { passive: true });
+      wrapper.addEventListener('touchmove', e => {
+        if (e.touches[0]) handleScrub(e.touches[0].clientX);
+      }, { passive: true });
+      wrapper.addEventListener('touchend', hideScrub);
+    }
+
+    function renderRecentBills() {
+      const container = document.getElementById('recent-bills-list');
+      const sorted = [...appState.bills].sort((a, b) => b.timestamp - a.timestamp).slice(0, 6);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<p class="py-6 text-center text-xs text-zinc-500">No saved digital bills yet. Tap "+ New Bill" to start.</p>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(bill => {
+        const isCredit = bill.paymentMode === 'credit';
+        const itemCount = bill.items.reduce((s, i) => s + i.qty, 0);
+        const gstAmt = +((bill.cgst || 0) + (bill.sgst || 0)).toFixed(2);
+        return `
+          <button onclick="openBillReceiptModal('${bill.id}')" class="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-sand-50 px-2 rounded-2xl transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-xs text-zinc-900">#${bill.id}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCredit ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
+                  ${isCredit ? 'Credit (Khata)' : 'Paid'}
+                </span>
+                ${gstAmt > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700">GST ${formatINR(gstAmt)}</span>` : ''}
+              </div>
+              <p class="text-xs text-zinc-500 truncate mt-0.5">${escapeHtml(bill.customerName)} • ${itemCount} item${itemCount === 1 ? '' : 's'} • ${bill.dateKey} ${bill.timeLabel}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-extrabold text-sm text-zinc-900">${formatINR(bill.total)}</div>
+              <div class="text-[10px] font-semibold text-emerald-700">Receipt ↗</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== KPI DRILL-DOWN SLIDE-UP MODALS ====================
+    function openDrilldown(type) {
+      const todayKey = getLocalDateKey(new Date());
+
+      if (type === 'gst') {
+        renderGstCollectedModal();
+        return;
+      }
+
+      if (type === 'sales') {
+        const todayBills = appState.bills
+          .filter(b => b.dateKey === todayKey)
+          .sort((a, b) => b.timestamp - a.timestamp);
+        const total = todayBills.reduce((s, b) => s + b.total, 0);
+        const totalGstCollected = todayBills.reduce((s, b) => s + ((b.cgst || 0) + (b.sgst || 0)), 0);
+
+        openModal(
+          "Today's Saved Digital Bills",
+          `${todayBills.length} bill${todayBills.length === 1 ? '' : 's'} • Sales ${formatINR(total)} • GST ${formatINR(totalGstCollected)}`
+        );
+
+        const body = document.getElementById('modal-body');
+        if (todayBills.length === 0) {
+          body.innerHTML = `<p class="text-sm text-zinc-500 text-center py-6">No bills recorded today yet.</p>`;
+          return;
+        }
+
+        body.innerHTML = todayBills.map(b => {
+          const billGst = +((b.cgst || 0) + (b.sgst || 0)).toFixed(2);
+          return `
+          <div class="p-3.5 rounded-2xl bg-sand-100 border border-sand-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-extrabold text-xs text-zinc-900">#${b.id}</span>
+                <span class="ml-1.5 text-xs text-zinc-600">${escapeHtml(b.customerName)} (${b.timeLabel})</span>
+              </div>
+              <span class="font-extrabold text-sm text-emerald-800">${formatINR(b.total)}</span>
+            </div>
+            <div class="text-xs text-zinc-600 space-y-1 border-t border-sand-200 pt-2">
+              ${b.items.map(it => `
+                <div class="flex justify-between">
+                  <span>${escapeHtml(it.name)} (${escapeHtml(it.unit || '')}) × ${it.qty}</span>
+                  <span class="font-semibold">${formatINR(it.price * it.qty)}</span>
+                </div>
+              `).join('')}
+              <div class="flex justify-between text-[11px] text-emerald-800 font-semibold pt-1 border-t border-sand-200/70">
+                <span>${escapeHtml(b.gstLabel || (b.gstRate ? `GST (${b.gstRate}%)` : 'No GST (MRP)'))}</span>
+                <span>GST: ${formatINR(billGst)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+        return;
+      }
+
+      if (type === 'items') {
+        const stockValuation = appState.items.reduce((s, i) => s + ((i.cost || i.price * 0.85) * i.stock), 0);
+        const retailValuation = appState.items.reduce((s, i) => s + (i.price * i.stock), 0);
+        openModal(
+          'Store Items & Stock Valuation',
+          `${appState.items.length} SKUs • Cost Value: ${formatINR(stockValuation)} • Retail: ${formatINR(retailValuation)}`
+        );
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div class="flex justify-end">
+            <button onclick="closeModal(); switchTab('stock');" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+              Open Full Stock Tab →
+            </button>
+          </div>
+          <div class="divide-y divide-sand-200">
+            ${appState.items.map(item => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-zinc-900">${escapeHtml(item.name)} <span class="text-zinc-500 font-normal">(${escapeHtml(item.unit)})</span></div>
+                  <div class="text-[11px] text-zinc-500">${escapeHtml(item.sku || '')} • ${escapeHtml(item.category)} • ${formatINR(item.price)}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${item.stock === 0 ? 'bg-rose-100 text-rose-700' : item.stock <= 5 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
+                  ${item.stock} in stock
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (type === 'lowstock') {
+        renderLowStockModal();
+        return;
+      }
+
+      if (type === 'dues') {
+        renderCustomerDuesModal();
+      }
+    }
+
+    function getGstAnalytics() {
+      const todayKey = getLocalDateKey(new Date());
+      let todayGst = 0;
+      let totalGst = 0;
+      let totalCgst = 0;
+      let totalSgst = 0;
+      let taxableSales = 0;
+
+      const slabs = {
+        rate5: { bills: 0, taxable: 0, gst: 0 },
+        rate12: { bills: 0, taxable: 0, gst: 0 },
+        exempt: { bills: 0, taxable: 0, gst: 0 }
+      };
+
+      const sortedBills = [...appState.bills].sort((a, b) => b.timestamp - a.timestamp);
+
+      sortedBills.forEach(b => {
+        const cgst = Number(b.cgst || 0);
+        const sgst = Number(b.sgst || 0);
+        const billGst = +(cgst + sgst).toFixed(2);
+        const base = Number(b.subtotal || b.total || 0);
+        const rate = Number(b.gstRate || 0);
+
+        totalCgst += cgst;
+        totalSgst += sgst;
+        totalGst += billGst;
+        if (b.dateKey === todayKey) {
+          todayGst += billGst;
+        }
+
+        if (rate === 5) {
+          slabs.rate5.bills += 1;
+          slabs.rate5.taxable += base;
+          slabs.rate5.gst += billGst;
+          taxableSales += base;
+        } else if (rate === 12) {
+          slabs.rate12.bills += 1;
+          slabs.rate12.taxable += base;
+          slabs.rate12.gst += billGst;
+          taxableSales += base;
+        } else {
+          slabs.exempt.bills += 1;
+          slabs.exempt.taxable += base;
+          slabs.exempt.gst += billGst;
+        }
+      });
+
+      return {
+        todayGst: +todayGst.toFixed(2),
+        totalGst: +totalGst.toFixed(2),
+        totalCgst: +totalCgst.toFixed(2),
+        totalSgst: +totalSgst.toFixed(2),
+        taxableSales: +taxableSales.toFixed(2),
+        slabs,
+        sortedBills
+      };
+    }
+
+    function renderGstCollectedModal() {
+      const stats = getGstAnalytics();
+      openModal(
+        'GST Collected Summary',
+        `CGST + SGST Tax Ledger • ${stats.sortedBills.length} total bills`
+      );
+
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Today's GST Collected</div>
+            <div class="text-lg font-extrabold text-emerald-900 mt-0.5">${formatINR(stats.todayGst)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emeraldHero-900 text-white border border-emerald-800">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">All-Time GST Collected</div>
+            <div class="text-lg font-extrabold text-white mt-0.5">${formatINR(stats.totalGst)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand-100 border border-sand-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Total CGST Collected</div>
+            <div class="text-sm font-extrabold text-zinc-900 mt-0.5">${formatINR(stats.totalCgst)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand-100 border border-sand-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Total SGST Collected</div>
+            <div class="text-sm font-extrabold text-zinc-900 mt-0.5">${formatINR(stats.totalSgst)}</div>
+          </div>
+          <div class="col-span-2 p-3 rounded-2xl bg-sand-100 border border-sand-200 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Taxable Sales Value (5% &amp; 12% Slabs)</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Excludes MRP / Non-GST exempt bills</div>
+            </div>
+            <div class="text-base font-extrabold text-zinc-900">${formatINR(stats.taxableSales)}</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white border border-sand-200 space-y-2 text-xs">
+          <div class="font-extrabold text-zinc-900">Breakdown by GST Slab / Tax Mode</div>
+          <div class="divide-y divide-sand-200">
+            <div class="py-2 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-zinc-800">5% GST Slab (2.5% CGST + 2.5% SGST)</span>
+                <div class="text-[11px] text-zinc-500">${stats.slabs.rate5.bills} bill${stats.slabs.rate5.bills === 1 ? '' : 's'} • Taxable: ${formatINR(stats.slabs.rate5.taxable)}</div>
+              </div>
+              <span class="font-extrabold text-emerald-800">${formatINR(stats.slabs.rate5.gst)}</span>
+            </div>
+            <div class="py-2 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-zinc-800">12% GST Slab (6% CGST + 6% SGST)</span>
+                <div class="text-[11px] text-zinc-500">${stats.slabs.rate12.bills} bill${stats.slabs.rate12.bills === 1 ? '' : 's'} • Taxable: ${formatINR(stats.slabs.rate12.taxable)}</div>
+              </div>
+              <span class="font-extrabold text-emerald-800">${formatINR(stats.slabs.rate12.gst)}</span>
+            </div>
+            <div class="py-2 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-zinc-800">Non-GST / MRP Exempt Bills</span>
+                <div class="text-[11px] text-zinc-500">${stats.slabs.exempt.bills} bill${stats.slabs.exempt.bills === 1 ? '' : 's'} • Sales: ${formatINR(stats.slabs.exempt.taxable)}</div>
+              </div>
+              <span class="font-bold text-zinc-500">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyGstSummaryReport()" class="py-3 px-3 rounded-2xl bg-emeraldHero-900 hover:bg-emeraldHero-800 active:scale-[0.99] text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+            <span>Copy GST Summary</span>
+          </button>
+          <button type="button" onclick="exportSalesCsv()" class="py-3 px-3 rounded-2xl bg-sand-100 hover:bg-sand-200 border border-sand-300 active:scale-[0.99] text-zinc-900 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <span>Download CSV Ledger</span>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-zinc-900">Bill-by-Bill GST Ledger</div>
+          ${stats.sortedBills.length === 0 ? '<p class="text-xs text-zinc-500 text-center py-4">No bills recorded yet.</p>' : stats.sortedBills.map(b => {
+            const billGst = +((b.cgst || 0) + (b.sgst || 0)).toFixed(2);
+            const rateLabel = b.gstRate ? `${b.gstRate}% GST` : 'MRP / No GST';
+            return `
+              <div class="p-3 rounded-2xl bg-sand-100 border border-sand-200 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-extrabold text-zinc-900">#${b.id}</span>
+                    <span class="ml-1.5 text-[11px] text-zinc-500">${b.dateKey} • ${b.timeLabel}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.gstRate ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-200 text-zinc-700'}">
+                    ${rateLabel}
+                  </span>
+                </div>
+                <div class="text-[11px] text-zinc-600">
+                  ${escapeHtml(b.customerName)} • <span class="font-semibold">${b.paymentMode === 'credit' ? 'Credit (Khata)' : 'Paid'}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1.5 border-t border-sand-200 text-[11px]">
+                  <div><span class="text-zinc-500 block">Taxable</span><strong class="text-zinc-800">${formatINR(b.subtotal)}</strong></div>
+                  <div><span class="text-zinc-500 block">CGST</span><strong class="text-zinc-800">${formatINR(b.cgst || 0)}</strong></div>
+                  <div><span class="text-zinc-500 block">SGST</span><strong class="text-zinc-800">${formatINR(b.sgst || 0)}</strong></div>
+                  <div><span class="text-zinc-500 block">GST / Total</span><strong class="text-emerald-800">${formatINR(billGst)}</strong> / <strong>${formatINR(b.total)}</strong></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function copyGstSummaryReport() {
+      const stats = getGstAnalytics();
+      const todayKey = getLocalDateKey(new Date());
+      const profile = appState.storeProfile || { name: 'Durga Vinayaka Store', location: 'Badakabailu' };
+
+      const lines = [
+        'STOCKWISE POS — GST COLLECTED SUMMARY',
+        `Store: ${profile.name} • ${profile.location}`,
+        profile.gstin ? `GSTIN: ${profile.gstin}` : '',
+        `Date: ${todayKey}`,
+        '----------------------------------------',
+        `Today's GST Collected : ${formatINR(stats.todayGst)}`,
+        `All-Time GST Collected: ${formatINR(stats.totalGst)}`,
+        `Total CGST Collected  : ${formatINR(stats.totalCgst)}`,
+        `Total SGST Collected  : ${formatINR(stats.totalSgst)}`,
+        `Taxable Sales Value   : ${formatINR(stats.taxableSales)}`,
+        '----------------------------------------',
+        'SLAB BREAKDOWN:',
+        `• 5% GST (${stats.slabs.rate5.bills} bills) : Taxable ${formatINR(stats.slabs.rate5.taxable)} | GST ${formatINR(stats.slabs.rate5.gst)}`,
+        `• 12% GST (${stats.slabs.rate12.bills} bills): Taxable ${formatINR(stats.slabs.rate12.taxable)} | GST ${formatINR(stats.slabs.rate12.gst)}`,
+        `• Non-GST (${stats.slabs.exempt.bills} bills): Sales ${formatINR(stats.slabs.exempt.taxable)} | GST ₹0`,
+        '----------------------------------------',
+        'RECENT BILL GST LEDGER:'
+      ].filter(Boolean);
+
+      stats.sortedBills.slice(0, 15).forEach(b => {
+        const billGst = +((b.cgst || 0) + (b.sgst || 0)).toFixed(2);
+        lines.push(
+          `#${b.id} (${b.dateKey}) | ${b.customerName} | Base: ${formatINR(b.subtotal)} | CGST: ${formatINR(b.cgst || 0)} | SGST: ${formatINR(b.sgst || 0)} | GST: ${formatINR(billGst)} | Total: ${formatINR(b.total)}`
+        );
+      });
+
+      copyTextSafe(lines.join('\n'), 'GST summary copied to clipboard');
+    }
+
+    function renderLowStockModal() {
+      const lowItems = appState.items.filter(i => i.stock <= 5);
+      openModal(
+        'Low Stock Alerts (Qty ≤ 5)',
+        `${lowItems.length} item${lowItems.length === 1 ? '' : 's'} need immediate restocking`
+      );
+      const body = document.getElementById('modal-body');
+      if (lowItems.length === 0) {
+        body.innerHTML = `<div class="p-6 text-center text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-2xl">All store items are well stocked!</div>`;
+        return;
+      }
+
+      body.innerHTML = lowItems.map(item => `
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-zinc-900">${escapeHtml(item.name)} <span class="text-xs font-normal text-zinc-500">(${escapeHtml(item.unit)})</span></div>
+            <div class="text-xs font-semibold ${item.stock === 0 ? 'text-rose-600' : 'text-amber-800'} mt-0.5">
+              Remaining: ${item.stock} unit${item.stock === 1 ? '' : 's'}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="quickRestock('${item.id}', 1, true)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-sand-300 text-xs font-extrabold text-emerald-800 shadow-2xs active:scale-95 transition">+1</button>
+            <button onclick="quickRestock('${item.id}', 10, true)" class="px-3 py-2 rounded-xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-xs font-extrabold text-white shadow-2xs active:scale-95 transition">+10</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomerDuesModal() {
+      const pending = appState.customers.filter(c => c.due > 0);
+      const total = pending.reduce((s, c) => s + c.due, 0);
+      openModal(
+        'Pending Customer Dues (Khata)',
+        `Total Receivable: ${formatINR(total)}`
+      );
+      const body = document.getElementById('modal-body');
+      if (pending.length === 0) {
+        body.innerHTML = `<div class="p-6 text-center text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-2xl">No pending customer dues!</div>`;
+        return;
+      }
+
+      body.innerHTML = pending.map(c => `
+        <div class="p-3.5 rounded-2xl bg-sand-100 border border-sand-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-zinc-900">${escapeHtml(c.name)}</div>
+            <div class="text-xs text-zinc-500">${escapeHtml(c.phone || 'No phone')}</div>
+            <div class="text-sm font-extrabold text-rose-600 mt-1">Due: ${formatINR(c.due)}</div>
+          </div>
+          <button onclick="settleCustomerDue('${c.id}', true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs active:scale-95 transition shrink-0">
+            Settle Due
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openBillReceiptModal(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+
+      const totalGst = +((bill.cgst || 0) + (bill.sgst || 0)).toFixed(2);
+      const gstModeText = bill.gstLabel || (bill.gstRate ? `GST (${bill.gstRate}%)` : 'No GST (MRP)');
+
+      openModal(
+        `Digital Receipt #${bill.id}`,
+        `${bill.dateKey} at ${bill.timeLabel} • ${bill.paymentMode === 'credit' ? 'Credit (Khata)' : 'Paid (Cash / UPI)'}`
+      );
+
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl bg-sand-100 border border-sand-200 space-y-3 text-xs">
+          <div class="flex justify-between border-b border-sand-300 pb-2">
+            <span class="text-zinc-500">Customer</span>
+            <span class="font-bold text-zinc-900">${escapeHtml(bill.customerName)}</span>
+          </div>
+          <div class="flex justify-between border-b border-sand-300 pb-2">
+            <span class="text-zinc-500">Tax Mode</span>
+            <span class="font-bold text-emerald-800">${escapeHtml(gstModeText)}</span>
+          </div>
+          <div class="space-y-2">
+            ${bill.items.map(it => `
+              <div class="flex justify-between">
+                <span>${escapeHtml(it.name)} (${escapeHtml(it.unit || '')}) × ${it.qty}</span>
+                <span class="font-bold text-zinc-900">${formatINR(it.price * it.qty)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border-t border-sand-300 pt-2 space-y-1">
+            ${bill.discount > 0 ? `
+              <div class="flex justify-between text-amber-800 font-semibold">
+                <span>Bill Discount</span>
+                <span>-${formatINR(bill.discount)}</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between text-zinc-600">
+              <span>Taxable Base Amount</span>
+              <span>${formatINR(bill.subtotal)}</span>
+            </div>
+            <div class="flex justify-between text-zinc-600">
+              <span>CGST (${(bill.gstRate || 0) / 2}%)</span>
+              <span>${formatINR(bill.cgst)}</span>
+            </div>
+            <div class="flex justify-between text-zinc-600">
+              <span>SGST (${(bill.gstRate || 0) / 2}%)</span>
+              <span>${formatINR(bill.sgst)}</span>
+            </div>
+            <div class="flex justify-between font-bold text-emerald-800">
+              <span>Total GST</span>
+              <span>${formatINR(totalGst)}</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-zinc-900 pt-1.5 border-t border-sand-300">
+              <span>Final Payable Total</span>
+              <span class="text-emerald-800">${formatINR(bill.total)}</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="copyDigitalReceipt('${bill.id}')" class="w-full py-3 rounded-2xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition">
+          <span>Copy Digital Receipt for WhatsApp / SMS</span>
+        </button>
+      `;
+    }
+
+    function copyDigitalReceipt(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+      const profile = appState.storeProfile || { name: 'Durga Vinayaka Store', location: 'Badakabailu' };
+      const totalGst = +((bill.cgst || 0) + (bill.sgst || 0)).toFixed(2);
+      const lines = [
+        `*${profile.name}* (${profile.location})`,
+        `Digital Receipt: #${bill.id}`,
+        `Date: ${bill.dateKey} • ${bill.timeLabel}`,
+        `Customer: ${bill.customerName} (${bill.paymentMode === 'credit' ? 'Khata Credit' : 'Paid'})`,
+        '--------------------------------',
+        ...bill.items.map(it => `• ${it.name} (${it.unit}) x${it.qty} = ${formatINR(it.price * it.qty)}`),
+        '--------------------------------',
+        bill.discount > 0 ? `Discount: -${formatINR(bill.discount)}` : '',
+        `Taxable Base: ${formatINR(bill.subtotal)}`,
+        `CGST + SGST: ${formatINR(totalGst)}`,
+        `*Final Total: ${formatINR(bill.total)}*`,
+        'Thank you for shopping with us!'
+      ].filter(Boolean);
+      copyTextSafe(lines.join('\n'), `Receipt #${bill.id} copied for sharing`);
+    }
+
+    // ==================== BILLING (TAP-TO-BILL POS) ====================
+    function renderBilling() {
+      renderPosCategoryChips();
+      renderPosGrid();
+      renderCart();
+      populateCustomerDropdown();
+    }
+
+    function renderPosCategoryChips() {
+      const categories = ['All', ...CATEGORIES];
+      const container = document.getElementById('pos-category-chips');
+      container.innerHTML = categories.map(cat => {
+        const active = selectedPosCategory === cat;
+        return `
+          <button onclick="selectPosCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-emeraldHero-900 text-white shadow-xs' : 'bg-sand-100 text-zinc-700 hover:bg-sand-200 border border-sand-200'}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPosCategory(cat) {
+      selectedPosCategory = cat;
+      renderPosCategoryChips();
+      renderPosGrid();
+    }
+
+    function renderPosGrid() {
+      const query = (document.getElementById('pos-search-input')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('pos-product-grid');
+
+      const filtered = appState.items.filter(item => {
+        const matchesCat = selectedPosCategory === 'All' || item.category === selectedPosCategory;
+        const matchesSearch = !query
+          || item.name.toLowerCase().includes(query)
+          || item.category.toLowerCase().includes(query)
+          || (item.sku && item.sku.toLowerCase().includes(query));
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-6 text-center text-xs text-zinc-500 border border-sand-200">No matching grocery items found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const inCart = cart.find(c => c.id === item.id);
+        const qtyInCart = inCart ? inCart.qty : 0;
+        const outOfStock = item.stock <= 0;
+
+        let stockBadgeClass = 'bg-emerald-50 text-emerald-700';
+        if (item.stock === 0) stockBadgeClass = 'bg-rose-100 text-rose-700';
+        else if (item.stock <= 5) stockBadgeClass = 'bg-amber-100 text-amber-800';
+
+        return `
+          <button onclick="addToCart('${item.id}')" ${outOfStock ? 'disabled' : ''} class="text-left p-3.5 rounded-2xl bg-white border ${qtyInCart > 0 ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-sand-200'} shadow-2xs active:scale-[0.97] transition flex flex-col justify-between relative ${outOfStock ? 'opacity-55 cursor-not-allowed' : 'hover:border-emerald-400'}">
+            ${qtyInCart > 0 ? `<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emeraldHero-900 text-amber-300 text-xs font-extrabold flex items-center justify-center shadow-md">${qtyInCart}</span>` : ''}
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-semibold text-zinc-400 truncate">${escapeHtml(item.sku || item.category)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${stockBadgeClass}">
+                  ${item.stock === 0 ? 'Out' : `${item.stock} left`}
+                </span>
+              </div>
+              <div class="font-bold text-xs sm:text-sm text-zinc-900 leading-snug">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(item.unit)}</div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-sand-100 flex items-center justify-between">
+              <span class="font-extrabold text-sm text-emerald-800">${formatINR(item.price)}</span>
+              <span class="text-[11px] font-bold text-emerald-700">+ Add</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function addToCart(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || item.stock <= 0) {
+        showToast('Item is out of stock', '!');
+        return;
+      }
+
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        if (existing.qty + 1 > item.stock) {
+          showToast(`Only ${item.stock} units available in stock`, '!');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id: itemId, qty: 1 });
+      }
+
+      renderPosGrid();
+      renderCart();
+    }
+
+    function updateCartQty(itemId, delta) {
+      const item = appState.items.find(i => i.id === itemId);
+      const idx = cart.findIndex(c => c.id === itemId);
+      if (idx === -1 || !item) return;
+
+      const nextQty = cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > item.stock) {
+        showToast(`Cannot exceed available stock (${item.stock})`, '!');
+        return;
+      } else {
+        cart[idx].qty = nextQty;
+      }
+
+      renderPosGrid();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      const discInput = document.getElementById('bill-discount-input');
+      if (discInput) discInput.value = '0';
+      renderPosGrid();
+      renderCart();
+    }
+
+    function setDiscountType(type) {
+      discountType = type;
+      const flatBtn = document.getElementById('disc-type-flat');
+      const pctBtn = document.getElementById('disc-type-percent');
+      if (type === 'flat') {
+        flatBtn.className = 'px-2 py-1 rounded-lg bg-white text-zinc-900 shadow-2xs';
+        pctBtn.className = 'px-2 py-1 rounded-lg text-zinc-600';
+      } else {
+        pctBtn.className = 'px-2 py-1 rounded-lg bg-white text-zinc-900 shadow-2xs';
+        flatBtn.className = 'px-2 py-1 rounded-lg text-zinc-600';
+      }
+      renderCart();
+    }
+
+    function setGstConfig(type, rate) {
+      gstType = type;
+      gstRate = rate;
+      const keys = ['none-0', 'inclusive-5', 'inclusive-12', 'exclusive-5', 'exclusive-12'];
+      const activeKey = `${type}-${rate}`;
+      keys.forEach(k => {
+        const btn = document.getElementById(`gst-btn-${k}`);
+        if (!btn) return;
+        if (k === activeKey) {
+          btn.className = 'py-2 px-1 rounded-xl text-[10px] font-bold bg-white text-zinc-900 shadow-xs transition leading-tight';
+        } else {
+          btn.className = 'py-2 px-1 rounded-xl text-[10px] font-bold text-zinc-600 transition leading-tight';
+        }
+      });
+      renderCart();
+    }
+
+    function setPaymentMode(mode) {
+      paymentMode = mode;
+      const paidBtn = document.getElementById('pay-mode-paid');
+      const creditBtn = document.getElementById('pay-mode-credit');
+      const custBox = document.getElementById('credit-customer-box');
+
+      if (mode === 'paid') {
+        paidBtn.className = 'py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition';
+        creditBtn.className = 'py-2 rounded-xl text-xs font-bold text-zinc-600 transition';
+        custBox.classList.add('hidden');
+      } else {
+        creditBtn.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-emeraldHero-950 shadow-xs transition';
+        paidBtn.className = 'py-2 rounded-xl text-xs font-bold text-zinc-600 transition';
+        custBox.classList.remove('hidden');
+        populateCustomerDropdown();
+      }
+    }
+
+    function populateCustomerDropdown() {
+      const sel = document.getElementById('bill-customer-select');
+      if (!sel) return;
+      if (appState.customers.length === 0) {
+        sel.innerHTML = `<option value="">-- No customers added yet --</option>`;
+        return;
+      }
+      sel.innerHTML = appState.customers.map(c => `
+        <option value="${c.id}">${escapeHtml(c.name)} (Current Due: ${formatINR(c.due)})</option>
+      `).join('');
+    }
+
+    function getDiscountAmount(rawCartTotal) {
+      const val = Math.max(0, parseFloat(document.getElementById('bill-discount-input')?.value || '0') || 0);
+      if (rawCartTotal <= 0 || val <= 0) return 0;
+      if (discountType === 'percent') {
+        const cappedPct = Math.min(100, val);
+        return +((rawCartTotal * cappedPct) / 100).toFixed(2);
+      }
+      return +Math.min(rawCartTotal, val).toFixed(2);
+    }
+
+    function renderCart() {
+      const container = document.getElementById('pos-cart-items');
+      const totalUnits = cart.reduce((s, c) => s + c.qty, 0);
+
+      document.getElementById('pos-cart-pill').textContent = `${totalUnits} item${totalUnits === 1 ? '' : 's'}`;
+      const navBadge = document.getElementById('nav-cart-badge');
+      navBadge.textContent = totalUnits;
+      navBadge.classList.toggle('hidden', totalUnits === 0);
+
+      const discRow = document.getElementById('bill-discount-row');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="py-5 text-center text-xs text-zinc-500 bg-sand-50 rounded-2xl border border-dashed border-sand-300">No items added yet. Tap products above to start billing.</p>`;
+        document.getElementById('gst-mode-badge').textContent = gstType === 'none' ? 'No GST (MRP)' : `${gstType === 'inclusive' ? 'GST Inclusive' : 'GST Exclusive'} (${gstRate}%)`;
+        document.getElementById('bill-cart-raw').textContent = '₹0.00';
+        if (discRow) discRow.classList.add('hidden');
+        document.getElementById('bill-subtotal').textContent = '₹0.00';
+        document.getElementById('bill-cgst-label').textContent = 'CGST (0%)';
+        document.getElementById('bill-sgst-label').textContent = 'SGST (0%)';
+        document.getElementById('bill-cgst').textContent = '₹0.00';
+        document.getElementById('bill-sgst').textContent = '₹0.00';
+        document.getElementById('bill-total-gst-label').textContent = 'Total GST (0%)';
+        document.getElementById('bill-total-gst').textContent = '₹0.00';
+        document.getElementById('bill-grand-total').textContent = '₹0.00';
+        return;
+      }
+
+      let rawCartTotal = 0;
+      container.innerHTML = cart.map(entry => {
+        const item = appState.items.find(i => i.id === entry.id);
+        if (!item) return '';
+        const lineTotal = item.price * entry.qty;
+        rawCartTotal += lineTotal;
+
+        return `
+          <div class="p-2.5 rounded-2xl bg-sand-50 border border-sand-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-zinc-900 truncate">${escapeHtml(item.name)} <span class="font-normal text-zinc-500">(${escapeHtml(item.unit)})</span></div>
+              <div class="text-[11px] text-zinc-500">${formatINR(item.price)} each • Stock: ${item.stock}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="inline-flex items-center rounded-xl bg-white border border-sand-300 p-0.5">
+                <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg hover:bg-sand-100 font-extrabold text-zinc-700">−</button>
+                <span class="w-7 text-center text-xs font-extrabold text-zinc-900">${entry.qty}</span>
+                <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg hover:bg-sand-100 font-extrabold text-emerald-700">+</button>
+              </div>
+              <div class="w-16 text-right font-extrabold text-xs text-zinc-900">${formatINR(lineTotal)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const discountAmt = getDiscountAmount(rawCartTotal);
+      const netAfterDiscount = +(rawCartTotal - discountAmt).toFixed(2);
+      const gst = calculateGstBreakdown(netAfterDiscount, gstType, gstRate);
+
+      if (discountAmt > 0 && discRow) {
+        discRow.classList.remove('hidden');
+        document.getElementById('bill-discount-label').textContent = discountType === 'percent'
+          ? `Discount (${document.getElementById('bill-discount-input').value}%)`
+          : 'Flat Discount';
+        document.getElementById('bill-discount-amt').textContent = `-₹${discountAmt.toFixed(2)}`;
+      } else if (discRow) {
+        discRow.classList.add('hidden');
+      }
+
+      document.getElementById('gst-mode-badge').textContent = gst.label;
+      document.getElementById('bill-cart-raw').textContent = `₹${rawCartTotal.toFixed(2)}`;
+      document.getElementById('bill-subtotal').textContent = `₹${gst.taxableBase.toFixed(2)}`;
+      document.getElementById('bill-cgst-label').textContent = `CGST (${gst.halfRate}%)`;
+      document.getElementById('bill-sgst-label').textContent = `SGST (${gst.halfRate}%)`;
+      document.getElementById('bill-cgst').textContent = `₹${gst.cgst.toFixed(2)}`;
+      document.getElementById('bill-sgst').textContent = `₹${gst.sgst.toFixed(2)}`;
+      document.getElementById('bill-total-gst-label').textContent = `Total GST (${gstRate}%)`;
+      document.getElementById('bill-total-gst').textContent = `₹${gst.totalGst.toFixed(2)}`;
+      document.getElementById('bill-grand-total').textContent = `₹${gst.finalTotal.toFixed(2)}`;
+    }
+
+    function saveDigitalBill() {
+      if (cart.length === 0) {
+        showToast('Add at least one item to save bill', '!');
+        return;
+      }
+
+      let customerId = null;
+      let customerName = 'Walk-in Customer';
+      if (paymentMode === 'credit') {
+        const sel = document.getElementById('bill-customer-select');
+        customerId = sel.value;
+        const cust = appState.customers.find(c => c.id === customerId);
+        if (!cust) {
+          showToast('Please select or add a Khata customer', '!');
+          return;
+        }
+        customerName = cust.name;
+      }
+
+      let rawCartTotal = 0;
+      let rawCostTotal = 0;
+      const billItems = [];
+      for (const entry of cart) {
+        const storeItem = appState.items.find(i => i.id === entry.id);
+        if (!storeItem || storeItem.stock < entry.qty) {
+          showToast(`Insufficient stock for ${storeItem ? storeItem.name : 'item'}`, '!');
+          return;
+        }
+        storeItem.stock -= entry.qty;
+        rawCartTotal += storeItem.price * entry.qty;
+        rawCostTotal += (storeItem.cost || storeItem.price * 0.85) * entry.qty;
+        billItems.push({
+          id: storeItem.id,
+          name: storeItem.name,
+          unit: storeItem.unit,
+          qty: entry.qty,
+          price: storeItem.price,
+          cost: storeItem.cost || +(storeItem.price * 0.85).toFixed(2)
+        });
+      }
+
+      const discountAmt = getDiscountAmount(rawCartTotal);
+      const netAfterDiscount = +(rawCartTotal - discountAmt).toFixed(2);
+      const gst = calculateGstBreakdown(netAfterDiscount, gstType, gstRate);
+      const estimatedProfit = +Math.max(0, gst.taxableBase - rawCostTotal).toFixed(2);
+
+      const now = new Date();
+      const billId = `INV-${appState.billCounter++}`;
+      const dateKey = getLocalDateKey(now);
+      const timeLabel = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      const newBill = {
+        id: billId,
+        dateKey,
+        timeLabel,
+        timestamp: now.getTime(),
+        paymentMode,
+        customerId,
+        customerName,
+        gstType,
+        gstRate,
+        gstLabel: gst.label,
+        discount: discountAmt,
+        profit: estimatedProfit,
+        items: billItems,
+        subtotal: gst.taxableBase,
+        cgst: gst.cgst,
+        sgst: gst.sgst,
+        total: gst.finalTotal
+      };
+
+      appState.bills.push(newBill);
+
+      if (paymentMode === 'credit' && customerId) {
+        const cust = appState.customers.find(c => c.id === customerId);
+        if (cust) {
+          cust.due = +(cust.due + gst.finalTotal).toFixed(2);
+          cust.history.unshift({
+            date: dateKey,
+            type: 'bill',
+            note: `Credit Bill #${billId}`,
+            amount: gst.finalTotal
+          });
+        }
+      }
+
+      saveState();
+      cart = [];
+      const discInput = document.getElementById('bill-discount-input');
+      if (discInput) discInput.value = '0';
+      setPaymentMode('paid');
+      renderBilling();
+      renderHome();
+      showToast(`Saved Digital Bill #${billId} & updated stock`);
+      openBillReceiptModal(billId);
+    }
+
+    // ==================== STOCK / INVENTORY MANAGEMENT ====================
+    function setStockFilter(filter) {
+      stockFilter = filter;
+      ['all', 'low', 'out'].forEach(f => {
+        const btn = document.getElementById(`stock-filter-${f}`);
+        if (f === filter) {
+          btn.className = 'py-1.5 rounded-xl text-xs font-bold bg-white text-zinc-900 shadow-xs transition';
+        } else {
+          btn.className = 'py-1.5 rounded-xl text-xs font-bold text-zinc-600 transition';
+        }
+      });
+      renderInventoryList();
+    }
+
+    function renderInventoryList() {
+      const container = document.getElementById('inventory-cards-list');
+      const query = (document.getElementById('inv-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = appState.items.filter(item => {
+        const matchesQuery = !query
+          || item.name.toLowerCase().includes(query)
+          || item.category.toLowerCase().includes(query)
+          || (item.sku && item.sku.toLowerCase().includes(query));
+        if (!matchesQuery) return false;
+        if (stockFilter === 'low') return item.stock <= 5;
+        if (stockFilter === 'out') return item.stock === 0;
+        return true;
+      });
+
+      document.getElementById('inv-summary-subtitle').textContent =
+        `${appState.items.length} items • ${appState.items.filter(i => i.stock <= 5).length} low stock`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs text-zinc-500 border border-sand-200">No inventory items match the selected filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        let pillClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        let statusLabel = `${item.stock} in stock`;
+        if (item.stock === 0) {
+          pillClass = 'bg-rose-100 text-rose-700 border-rose-200';
+          statusLabel = 'Out of Stock (0)';
+        } else if (item.stock <= 5) {
+          pillClass = 'bg-amber-100 text-amber-800 border-amber-200';
+          statusLabel = `Low Stock (${item.stock})`;
+        }
+
+        const margin = item.cost ? Math.max(0, item.price - item.cost) : 0;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-sand-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-zinc-900">${escapeHtml(item.name)}</span>
+                <span class="text-xs text-zinc-500">(${escapeHtml(item.unit)})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${pillClass}">${statusLabel}</span>
+              </div>
+              <div class="text-xs text-zinc-500 mt-1">
+                ${escapeHtml(item.sku || '')} • ${escapeHtml(item.category)} • MRP: <strong class="text-zinc-800">${formatINR(item.price)}</strong>
+                ${margin > 0 ? `<span class="text-emerald-700 font-semibold"> • Margin: +${formatINR(margin)}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-sand-100">
+              <div class="flex items-center gap-1.5">
+                <button onclick="quickRestock('${item.id}', 1, false)" class="px-2.5 py-1.5 rounded-xl bg-sand-100 hover:bg-emerald-50 border border-sand-300 text-xs font-extrabold text-emerald-800 active:scale-95 transition">+1</button>
+                <button onclick="quickRestock('${item.id}', 10, false)" class="px-2.5 py-1.5 rounded-xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-xs font-extrabold text-white active:scale-95 transition">+10</button>
+              </div>
+              <div class="flex items-center gap-1 ml-1">
+                <button onclick="openProductModal('${item.id}')" title="Edit Item" class="p-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-zinc-700 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="deleteInventoryItem('${item.id}')" title="Delete Item" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickRestock(itemId, qty, fromModal) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.stock += qty;
+      saveState();
+      renderHome();
+      renderInventoryList();
+      if (fromModal) renderLowStockModal();
+      showToast(`Added +${qty} to ${item.name}`);
+    }
+
+    function openProductModal(editId = null) {
+      const existing = editId ? appState.items.find(i => i.id === editId) : null;
+      openModal(
+        existing ? 'Edit Store Item' : 'Add New Store Item',
+        existing ? 'Update item details, pricing & stock count' : 'Add a grocery product to inventory'
+      );
+
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <form onsubmit="submitProductForm(event, '${editId || ''}')" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block font-bold text-zinc-700 mb-1">Item Name</label>
+              <input id="prod-name" type="text" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="e.g., Groundnut Oil" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">SKU Code</label>
+              <input id="prod-sku" type="text" value="${existing ? escapeHtml(existing.sku || '') : `SKU-${appState.items.length + 101}`}" class="w-full px-3 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Category</label>
+              <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white">
+                ${CATEGORIES.map(c => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Unit</label>
+              <input id="prod-unit" type="text" required value="${existing ? escapeHtml(existing.unit) : '1 kg'}" placeholder="e.g., 1 kg, 500 ml, 1 Pack" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Cost Price (₹)</label>
+              <input id="prod-cost" type="number" step="0.01" min="0" value="${existing && existing.cost ? existing.cost : ''}" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Selling MRP (₹)</label>
+              <input id="prod-price" type="number" step="0.01" min="0" required value="${existing ? existing.price : ''}" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Stock Qty</label>
+              <input id="prod-stock" type="number" min="0" required value="${existing ? existing.stock : 10}" class="w-full px-3 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-white font-bold text-sm shadow-md transition">
+            ${existing ? 'Update Store Item' : 'Save Item to Stock'}
+          </button>
+        </form>
+      `;
+    }
+
+    function submitProductForm(e, editId) {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value.trim();
+      const sku = document.getElementById('prod-sku').value.trim() || `SKU-${Date.now().toString().slice(-4)}`;
+      const category = document.getElementById('prod-category').value;
+      const unit = document.getElementById('prod-unit').value.trim() || '1 Unit';
+      const price = parseFloat(document.getElementById('prod-price').value) || 0;
+      const costInput = parseFloat(document.getElementById('prod-cost').value);
+      const cost = !isNaN(costInput) && costInput > 0 ? costInput : +(price * 0.85).toFixed(2);
+      const stock = parseInt(document.getElementById('prod-stock').value, 10) || 0;
+
+      if (!name) return;
+
+      if (editId) {
+        const item = appState.items.find(i => i.id === editId);
+        if (item) {
+          item.name = name;
+          item.sku = sku;
+          item.category = category;
+          item.unit = unit;
+          item.cost = cost;
+          item.price = price;
+          item.stock = stock;
+        }
+        showToast(`Updated ${name}`);
+      } else {
+        appState.items.unshift({
+          id: `itm-${Date.now()}`,
+          sku,
+          name,
+          category,
+          unit,
+          cost,
+          price,
+          gstSlab: 0,
+          stock
+        });
+        showToast(`Added ${name} to stock`);
+      }
+
+      saveState();
+      closeModal();
+      renderHome();
+      renderInventoryList();
+      renderPosGrid();
+    }
+
+    function deleteInventoryItem(itemId) {
+      const idx = appState.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const removed = appState.items.splice(idx, 1)[0];
+      cart = cart.filter(c => c.id !== itemId);
+      saveState();
+      renderHome();
+      renderInventoryList();
+      renderPosGrid();
+      showToast(`Removed ${removed.name}`, '🗑');
+    }
+
+    // ==================== KHATA (CUSTOMER CREDIT DIRECTORY) ====================
+    function renderKhata() {
+      const totalDue = appState.customers.reduce((s, c) => s + Math.max(0, c.due), 0);
+      document.getElementById('khata-total-banner').textContent = formatINR(totalDue);
+      document.getElementById('khata-count-banner').textContent = `${appState.customers.length} registered customer${appState.customers.length === 1 ? '' : 's'}`;
+
+      const list = document.getElementById('khata-customers-list');
+      if (appState.customers.length === 0) {
+        list.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs text-zinc-500 border border-sand-200">No customers in Khata directory yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = appState.customers.map(c => {
+        const isExpanded = expandedCustomerId === c.id;
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-sand-200 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-sm text-zinc-900">${escapeHtml(c.name)}</div>
+                <div class="text-xs text-zinc-500">${escapeHtml(c.phone || 'No phone number')}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] font-bold uppercase text-zinc-400">Due Balance</div>
+                <div class="text-base font-extrabold ${c.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatINR(c.due)}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand-100 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleCustomerHistory('${c.id}')" class="text-xs font-bold text-zinc-600 hover:text-zinc-900 px-2.5 py-1.5 rounded-xl bg-sand-100 transition">
+                  ${isExpanded ? 'Hide History ▲' : `History (${c.history.length}) ▼`}
+                </button>
+                ${c.due > 0 ? `
+                  <button onclick="copyKhataReminder('${c.id}')" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1.5 rounded-xl transition">
+                    Copy Reminder
+                  </button>
+                ` : ''}
+              </div>
+              ${c.due > 0 ? `
+                <button onclick="openRecordPaymentModal('${c.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs active:scale-95 transition">
+                  Record Payment / Settle
+                </button>
+              ` : `<span class="text-xs font-bold text-emerald-700">✓ Settled</span>`}
+            </div>
+
+            ${isExpanded ? `
+              <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200 space-y-2 text-xs">
+                ${c.history.length === 0 ? '<p class="text-zinc-500">No transactions yet.</p>' : c.history.map(h => `
+                  <div class="flex justify-between items-center">
+                    <div>
+                      <div class="font-semibold text-zinc-800">${escapeHtml(h.note)}</div>
+                      <div class="text-[10px] text-zinc-500">${h.date}</div>
+                    </div>
+                    <span class="font-extrabold ${h.amount > 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                      ${h.amount > 0 ? '+' : ''}${formatINR(h.amount)}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyKhataReminder(custId) {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+      const profile = appState.storeProfile || { name: 'Durga Vinayaka Store' };
+      const msg = `Namaste ${cust.name}, friendly reminder from *${profile.name}*: your pending grocery Khata balance is *${formatINR(cust.due)}*. Please settle at your convenience. Thank you!`;
+      copyTextSafe(msg, `Payment reminder copied for ${cust.name}`);
+    }
+
+    function toggleCustomerHistory(custId) {
+      expandedCustomerId = expandedCustomerId === custId ? null : custId;
+      renderKhata();
+    }
+
+    function openAddCustomerModal(fromBilling) {
+      openModal('Add Khata Customer', 'Create a credit account for regular store buyers');
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <form onsubmit="submitAddCustomer(event, ${fromBilling})" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-bold text-zinc-700 mb-1">Customer Name</label>
+            <input id="cust-name" type="text" required placeholder="e.g., Prakash Rao" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-700 mb-1">Phone Number</label>
+            <input id="cust-phone" type="tel" placeholder="e.g., 98450 12345" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-700 mb-1">Initial Due (₹)</label>
+            <input id="cust-due" type="number" min="0" step="0.01" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-white font-bold text-sm shadow-md transition">
+            Save Customer
+          </button>
+        </form>
+      `;
+    }
+
+    function submitAddCustomer(e, fromBilling) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const due = parseFloat(document.getElementById('cust-due').value) || 0;
+      if (!name) return;
+
+      const newCust = {
+        id: `cust-${Date.now()}`,
+        name,
+        phone,
+        due,
+        history: due > 0 ? [{ date: getLocalDateKey(new Date()), type: 'bill', note: 'Opening Due Balance', amount: due }] : []
+      };
+
+      appState.customers.unshift(newCust);
+      saveState();
+      closeModal();
+      renderHome();
+      renderKhata();
+      populateCustomerDropdown();
+
+      if (fromBilling) {
+        const sel = document.getElementById('bill-customer-select');
+        if (sel) sel.value = newCust.id;
+      }
+      showToast(`Added ${name} to Khata`);
+    }
+
+    function openRecordPaymentModal(custId) {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+
+      openModal(`Record Payment — ${cust.name}`, `Current Pending Due: ${formatINR(cust.due)}`);
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <form onsubmit="submitCustomerPayment(event, '${cust.id}')" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-bold text-zinc-700 mb-1">Amount Received (₹)</label>
+            <input id="pay-received-amt" type="number" min="1" max="${cust.due}" step="0.01" required value="${cust.due}" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-100 border border-sand-300 text-sm font-bold focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+            Confirm Payment &amp; Update Balance
+          </button>
+        </form>
+      `;
+    }
+
+    function submitCustomerPayment(e, custId) {
+      e.preventDefault();
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+
+      const paidAmt = parseFloat(document.getElementById('pay-received-amt').value) || 0;
+      if (paidAmt <= 0) return;
+
+      const applied = Math.min(cust.due, paidAmt);
+      cust.due = +(cust.due - applied).toFixed(2);
+      cust.history.unshift({
+        date: getLocalDateKey(new Date()),
+        type: 'payment',
+        note: cust.due === 0 ? 'Full Due Settled' : 'Partial Payment Received',
+        amount: -applied
+      });
+
+      saveState();
+      closeModal();
+      renderHome();
+      renderKhata();
+      showToast(`Recorded ${formatINR(applied)} payment from ${cust.name}`);
+    }
+
+    function settleCustomerDue(custId, fromDrilldownModal) {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust || cust.due <= 0) return;
+
+      const settledAmt = cust.due;
+      cust.due = 0;
+      cust.history.unshift({
+        date: getLocalDateKey(new Date()),
+        type: 'payment',
+        note: 'Full Due Settled',
+        amount: -settledAmt
+      });
+
+      saveState();
+      renderHome();
+      renderKhata();
+      if (fromDrilldownModal) renderCustomerDuesModal();
+      showToast(`Settled ${formatINR(settledAmt)} for ${cust.name}`);
+    }
+
+    // ==================== STORE SETTINGS, JSON BACKUP & CSV EXPORT ====================
+    function openSettingsModal() {
+      const profile = appState.storeProfile || { name: 'Durga Vinayaka Store', location: 'Badakabailu, Bantwal', phone: '', gstin: '' };
+      openModal('Store Settings & Data Backup', 'Customize shop details, export CSV reports, or backup JSON');
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <form onsubmit="saveStoreProfile(event)" class="space-y-3 text-xs border-b border-sand-200 pb-4">
+          <div class="font-extrabold text-zinc-900">Shop Profile Details</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Store Name</label>
+              <input id="set-store-name" type="text" required value="${escapeHtml(profile.name)}" class="w-full px-3 py-2 rounded-xl bg-sand-100 border border-sand-300 text-xs font-semibold focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Town / Area</label>
+              <input id="set-store-loc" type="text" required value="${escapeHtml(profile.location)}" class="w-full px-3 py-2 rounded-xl bg-sand-100 border border-sand-300 text-xs font-semibold focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">Store Phone</label>
+              <input id="set-store-phone" type="text" value="${escapeHtml(profile.phone || '')}" class="w-full px-3 py-2 rounded-xl bg-sand-100 border border-sand-300 text-xs focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-zinc-700 mb-1">GSTIN (Optional)</label>
+              <input id="set-store-gstin" type="text" value="${escapeHtml(profile.gstin || '')}" class="w-full px-3 py-2 rounded-xl bg-sand-100 border border-sand-300 text-xs uppercase focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emeraldHero-900 hover:bg-emeraldHero-800 text-white font-bold text-xs transition">
+            Save Store Profile
+          </button>
+        </form>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="font-extrabold text-zinc-900">Reports &amp; Local Backup</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportSalesCsv()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold transition">
+              Export Sales &amp; GST CSV
+            </button>
+            <button type="button" onclick="exportJsonBackup()" class="py-2.5 px-3 rounded-xl bg-sand-100 hover:bg-sand-200 border border-sand-300 text-zinc-900 font-bold transition">
+              Download JSON Backup
+            </button>
+          </div>
+          <div class="pt-1">
+            <label class="block w-full text-center py-2.5 px-3 rounded-xl bg-white hover:bg-sand-50 border border-dashed border-sand-300 text-zinc-700 font-bold cursor-pointer transition">
+              Restore from JSON Backup File
+              <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveStoreProfile(e) {
+      e.preventDefault();
+      appState.storeProfile = {
+        name: document.getElementById('set-store-name').value.trim() || 'Durga Vinayaka Store',
+        location: document.getElementById('set-store-loc').value.trim() || 'Badakabailu',
+        phone: document.getElementById('set-store-phone').value.trim(),
+        gstin: document.getElementById('set-store-gstin').value.trim().toUpperCase()
+      };
+      saveState();
+      closeModal();
+      renderHome();
+      showToast('Store profile updated');
+    }
+
+    function downloadFileBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSalesCsv() {
+      const headers = ['Bill_ID', 'Date', 'Time', 'Customer', 'Payment_Mode', 'GST_Mode', 'Discount', 'Taxable_Base', 'CGST', 'SGST', 'Total_GST', 'Grand_Total'];
+      const rows = appState.bills.map(b => {
+        const totalGst = +((b.cgst || 0) + (b.sgst || 0)).toFixed(2);
+        return [
+          b.id,
+          b.dateKey,
+          `"${b.timeLabel}"`,
+          `"${String(b.customerName).replace(/"/g, '""')}"`,
+          b.paymentMode,
+          `"${b.gstLabel || 'No GST'}"`,
+          (b.discount || 0).toFixed(2),
+          Number(b.subtotal || 0).toFixed(2),
+          Number(b.cgst || 0).toFixed(2),
+          Number(b.sgst || 0).toFixed(2),
+          totalGst.toFixed(2),
+          Number(b.total || 0).toFixed(2)
+        ].join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      downloadFileBlob(csv, `StockWise_Sales_GST_${getLocalDateKey(new Date())}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV Sales & GST Ledger downloaded');
+    }
+
+    function exportJsonBackup() {
+      const json = JSON.stringify(appState, null, 2);
+      downloadFileBlob(json, `StockWise_Backup_${getLocalDateKey(new Date())}.json`, 'application/json');
+      showToast('Full JSON store backup downloaded');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.bills) && Array.isArray(parsed.customers)) {
+            appState = parsed;
+            saveState();
+            closeModal();
+            switchTab('home');
+            showToast('Store backup restored successfully');
+          } else {
+            showToast('Invalid StockWise backup file', '!');
+          }
+        } catch (err) {
+          showToast('Could not read JSON backup file', '!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== MODAL & RESET DEMO DATA ====================
+    function openModal(title, subtitle = '') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-subtitle').textContent = subtitle;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target === document.getElementById('modal-backdrop')) {
+        closeModal();
+      }
+    }
+
+    function openResetConfirm() {
+      openModal('Reset Demo Data', 'Restore default General Store items, bills, and Khata accounts');
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <p class="text-xs text-zinc-600 leading-relaxed">
+          This will restore the initial 32 grocery products, sample multi-day sales history, and demo Khata customer balances. Any custom entries made during testing will be cleared.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button onclick="closeModal()" class="py-2.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-zinc-800 font-bold text-xs transition">Cancel</button>
+          <button onclick="confirmResetDemo()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition">Reset Now</button>
+        </div>
+      `;
+    }
+
+    function confirmResetDemo() {
+      appState = buildDefaultState();
+      cart = [];
+      saveState();
+      closeModal();
+      switchTab('home');
+      showToast('Demo data restored to defaults');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaSupport();
+      initChartScrubbing();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
